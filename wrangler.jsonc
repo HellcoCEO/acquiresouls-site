@@ -1,0 +1,11 @@
+// Used only if the site is deployed as a Cloudflare Worker with static assets (Workers Builds).
+// Cloudflare Pages ignores this file and uses the dashboard setting: output directory "public".
+{
+  "name": "acquiresouls-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
