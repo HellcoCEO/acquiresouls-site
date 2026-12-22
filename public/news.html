@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News — Souls &amp; Acquisitions</title>
+<meta name="description" content="Company bulletins: updates on the game and the dev diary of Souls &amp; Acquisitions.">
+<link rel="canonical" href="https://acquiresouls.com/news">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Souls &amp; Acquisitions">
+<meta property="og:title" content="News — Souls &amp; Acquisitions">
+<meta property="og:description" content="Company bulletins: updates on the game and the dev diary of Souls &amp; Acquisitions.">
+<meta property="og:url" content="https://acquiresouls.com/news">
+<meta property="og:image" content="https://acquiresouls.com/img/shots/memo-archive.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1c110c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/BigShouldersStencilDisplay-VF.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<link rel="alternate" type="application/rss+xml" title="Souls &amp; Acquisitions news" href="/news/feed.xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/"><b>SOULS &amp; ACQUISITIONS</b><small>A Hell Co. management game</small></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main"><a href="/index.html#game">The game</a><a href="/gallery.html">Gallery</a><a href="/media.html">Media</a><a href="/news.html" aria-current="page">News</a><a href="/press.html">Press kit</a><a href="/index.html#contact">Contact</a><a class="cta" href="/play.html">Play</a></nav>
+  </div>
+</header>
+<main id="main">
+<section class="page-head">
+  <img class="bg" src="/img/shots/memo-archive.jpg" alt="">
+  <div class="wrap">
+    <p class="eyebrow">Company bulletin</p>
+    <h1>News from Hell Co.</h1>
+    <p class="lede">Updates on the game, and the dev diary: how Souls &amp; Acquisitions is being made.</p>
+  </div>
+</section>
+<section class="wrap nw-list">
+  <div class="nw-filter" role="group" aria-label="Show">
+    <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="update" aria-pressed="false">Updates</button><button type="button" data-f="diary" aria-pressed="false">Dev diary</button>
+    <a class="nw-rss" href="/news/feed.xml">RSS feed</a>
+  </div>
+  <article class="nw-card" data-tag="update">
+  <a class="nw-cover" href="/news/test-build-099.html"><img src="/img/shots/corridor.jpg" alt="" loading="lazy"></a>
+  <div class="nw-body">
+    <p class="nw-meta"><span class="nw-tag update">Update</span> <time datetime="2026-12-22">22 December 2026</time></p>
+    <h2><a href="/news/test-build-099.html">Test build 0.99: settings, accessibility and a screen check</a></h2>
+    <p>A proper settings screen, accessibility options, and fixes for every screen that was cut off at 1280 × 720.</p>
+  </div>
+</article>
+<article class="nw-card" data-tag="diary">
+  <a class="nw-cover" href="/news/why-souls-and-acquisitions.html"><img src="/img/shots/lobby.jpg" alt="" loading="lazy"></a>
+  <div class="nw-body">
+    <p class="nw-meta"><span class="nw-tag diary">Dev diary</span> <time datetime="2026-12-22">22 December 2026</time></p>
+    <h2><a href="/news/why-souls-and-acquisitions.html">Why the game is called Souls &amp; Acquisitions</a></h2>
+    <p>The game was called Hellco for two months. Then a trademark search turned something up.</p>
+  </div>
+</article>
+<article class="nw-card" data-tag="diary">
+  <a class="nw-cover" href="/news/playtest-one.html"><img src="/img/shots/battle-report.jpg" alt="" loading="lazy"></a>
+  <div class="nw-body">
+    <p class="nw-meta"><span class="nw-tag diary">Dev diary</span> <time datetime="2026-12-22">22 December 2026</time></p>
+    <h2><a href="/news/playtest-one.html">Playtest 1, or how the detective game was just guessing</a></h2>
+    <p>The first playtest found the reports too vague, the results random and no way back from a bad start. Here is what changed.</p>
+  </div>
+</article>
+<article class="nw-card" data-tag="diary">
+  <a class="nw-cover" href="/news/middle-management-in-hell.html"><img src="/img/shots/tower-street.jpg" alt="" loading="lazy"></a>
+  <div class="nw-body">
+    <p class="nw-meta"><span class="nw-tag diary">Dev diary</span> <time datetime="2026-12-22">22 December 2026</time></p>
+    <h2><a href="/news/middle-management-in-hell.html">Middle management in Hell</a></h2>
+    <p>What Souls &amp; Acquisitions is, where it came from, and why its main weapon is a stack of unreliable paperwork.</p>
+  </div>
+</article>
+</section>
+<script>
+document.querySelector('.nw-filter').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('.nw-filter button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll('.nw-card').forEach((c) => { c.hidden = b.dataset.f !== 'all' && c.dataset.tag !== b.dataset.f; });
+});
+</script>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h2>Souls &amp; Acquisitions</h2>
+        <p>A detective strategy and management game for PC. You are middle management in Hell.</p>
+        <p><a href="mailto:sang@acquiresouls.com">sang@acquiresouls.com</a></p>
+      </div>
+      <div>
+        <h2>The site</h2>
+        <ul><li><a href="/#game">The game</a></li><li><a href="/gallery.html">Gallery</a></li><li><a href="/media.html">Media</a></li><li><a href="/news.html">News</a> · <a href="/news/feed.xml">RSS</a></li><li><a href="/press.html">Press kit</a></li><li><a href="/play.html">Play</a></li></ul>
+      </div>
+      <div>
+        <h2>Follow</h2>
+        <ul><li>Steam page: coming soon</li><li>YouTube and TikTok: coming soon</li><li><a href="mailto:sang@acquiresouls.com?subject=Playtest">Join the playtest</a></li></ul>
+      </div>
+    </div>
+    <p class="fine">© 2026 Sangwoo Kang. Hell Co. is a fictional company. Any resemblance to your actual employer is, regrettably, a coincidence.</p>
+  </div>
+</footer>
+<script src="/js/site.js" defer></script>
+</body>
+</html>
