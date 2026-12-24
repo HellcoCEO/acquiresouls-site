@@ -13,6 +13,8 @@ PAGES = {  # file: (title, description, og image, nav key)
     'index': ('Souls & Acquisitions — a Hell Co. management game',
               'You are middle management in Hell. Build armies to beat enemies you never see, judging only from battle reports by survivors who may be lying. A detective strategy and management game for PC.',
               'img/shots/tower-street.jpg', ''),
+    'board': ('The board — Souls & Acquisitions', 'This week’s challenge at Hell Co., the leaderboards of Skirmish, Special Projects and Endless Audit, and every past record.',
+              'img/shots/hall-of-records.jpg', 'board'),
     'gallery': ('Gallery — Souls & Acquisitions', 'Screenshots from Souls & Acquisitions: Hell HQ, the campaign office, the map wall, the muster table and more.',
                 'img/shots/hq-tower.jpg', 'gallery'),
     'media': ('Media — Souls & Acquisitions', 'Hell Co. has its own media: PIP, the office sitcom; DECLASSIFIED, the case files; and ORIENTATION, the tutorials.',
@@ -26,7 +28,7 @@ PAGES = {  # file: (title, description, og image, nav key)
     '404': ('Not found — Souls & Acquisitions', 'This page has been misfiled.', 'img/shots/memo-archive.jpg', ''),
 }
 
-NAV = [('index.html#game', 'The game', 'game'), ('gallery.html', 'Gallery', 'gallery'), ('media.html', 'Media', 'media'), ('news.html', 'News', 'news'),
+NAV = [('index.html#game', 'The game', 'game'), ('board.html', 'The board', 'board'), ('gallery.html', 'Gallery', 'gallery'), ('media.html', 'Media', 'media'), ('news.html', 'News', 'news'),
        ('press.html', 'Press kit', 'press'), ('index.html#contact', 'Contact', 'contact')]
 
 
@@ -85,7 +87,7 @@ def footer():
       </div>
       <div>
         <h2>The site</h2>
-        <ul><li><a href="/#game">The game</a></li><li><a href="/gallery.html">Gallery</a></li><li><a href="/media.html">Media</a></li><li><a href="/news.html">News</a> · <a href="/news/feed.xml">RSS</a></li><li><a href="/press.html">Press kit</a></li><li><a href="/play.html">Play</a></li></ul>
+        <ul><li><a href="/#game">The game</a></li><li><a href="/board.html">The board</a></li><li><a href="/gallery.html">Gallery</a></li><li><a href="/media.html">Media</a></li><li><a href="/news.html">News</a> · <a href="/news/feed.xml">RSS</a></li><li><a href="/press.html">Press kit</a></li><li><a href="/play.html">Play</a></li></ul>
       </div>
       <div>
         <h2>Follow</h2>
@@ -262,7 +264,7 @@ def build():
         html = head(name, title.replace('&', '&amp;'), desc.replace('&', '&amp;'), og) + header(key) + body + footer()
         (out / f'{name}.html').write_text(html, encoding='utf-8')
         print('built', name)
-    urls = ['/', '/gallery', '/media', '/news', '/press', '/play', '/demo/'] + [f"/news/{p['slug']}" for p in posts if not p['draft']]
+    urls = ['/', '/board', '/gallery', '/media', '/news', '/press', '/play', '/demo/'] + [f"/news/{p['slug']}" for p in posts if not p['draft']]
     (out / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}{u}</loc></url>\n' for u in urls) + '</urlset>\n', encoding='utf-8')
 
 

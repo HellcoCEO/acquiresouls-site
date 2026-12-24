@@ -1,0 +1,65 @@
+<section class="page-head bd-head">
+  <img class="bg" src="/img/shots/hall-of-records.jpg" alt="">
+  <div class="wrap">
+    <div>
+      <h1>This week at Hell Co.</h1>
+      <p class="lede">Everyone gets the same campaign, the same enemy and the same excuses. The best managers go on the board.</p>
+    </div>
+    <div class="bd-clock"><p id="bd-week">The weekly challenge</p><b id="bd-left">Every Monday</b><p>New challenge Monday 00:00 UTC</p></div>
+  </div>
+</section>
+<section class="wrap bd-now" aria-label="This week's challenges">
+  <article class="bd-memo">
+    <p class="bd-slip"><span>Floor 4, Special Projects Office</span><span>One attempt a day</span></p>
+    <h2 id="bd-title">Special Project</h2>
+    <p id="bd-intro">One campaign with house rules, the same for everyone all week. Your best attempt of the week stands.</p>
+    <h3>House rules</h3>
+    <dl id="bd-rules"><div><dt>Pending</dt><dd>The memo is still in the pneumatic tube.</dd></div></dl>
+    <h3>Issued to everyone</h3>
+    <p id="bd-kit">The same divisions, the same Hell HQ and the same research.</p>
+  </article>
+  <div class="bd-side">
+    <article class="bd-card audit">
+      <p class="bd-slip">Floor 3, one run a week</p>
+      <h2>Endless Audit</h2>
+      <p>One career, no Final Project. Level 2 from fiscal year 4, Level 3 from year 7, then 5% harder every year. Miss one promotion and it is over.</p>
+    </article>
+    <article class="bd-card skirmish">
+      <p class="bd-slip">Floor 5, today only<span id="bd-day"></span></p>
+      <h2 id="bd-sk">Today's Skirmish</h2>
+      <p id="bd-sktext">One battle against an army you cannot see. Three attempts; the best counts.</p>
+    </article>
+  </div>
+</section>
+<section class="wrap bd-board" id="records" aria-label="The board">
+  <div class="bd-top">
+    <h2>The board</h2>
+    <div class="bd-pick" id="bd-pick" hidden>
+      <button type="button" id="bd-older" aria-label="Earlier">◀</button>
+      <label class="sr-only" for="bd-period">Period</label><select id="bd-period"></select>
+      <button type="button" id="bd-newer" aria-label="Later">▶</button>
+    </div>
+  </div>
+  <div class="bd-tabs" role="group" aria-label="Challenge">
+    <button type="button" data-m="project" aria-pressed="true"><b>Special Project</b><span>Weekly</span></button>
+    <button type="button" data-m="audit" aria-pressed="false"><b>Endless Audit</b><span>Weekly</span></button>
+    <button type="button" data-m="skirmish" aria-pressed="false"><b>Skirmish</b><span>Daily</span></button>
+  </div>
+  <div class="bd-sheet" id="bd-sheet" aria-live="polite"><p class="bd-note">Fetching the ledger…</p></div>
+  <p class="bd-foot" id="bd-foot"></p>
+  <div id="bd-past" hidden>
+    <h2 class="bd-pasth">Past records</h2>
+    <ol class="bd-list" id="bd-list"></ol>
+    <button type="button" class="btn" id="bd-more" hidden>Dig deeper</button>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <div>
+      <h2>Earn your floor</h2>
+      <p class="bd-earn">The challenge floors are in the full game. Skirmish opens with your first promotion; the other two open once a career reaches the Upper Floors. The demo covers orientation and your first fiscal year.</p>
+    </div>
+    <a class="btn" href="/play.html">Play the demo</a>
+  </div>
+</section>
+<script src="/js/board.js" defer></script>

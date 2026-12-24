@@ -1,0 +1,3719 @@
+{
+  "meta": {
+    "name": "Souls & Acquisitions battle data",
+    "version": "0.8",
+    "note": "Battle stats. Placeholders for tuning. Shares ids with hellco_data.json.",
+    "costNote": "Company cost = race cost + weapon cost + armor cost + off-hand cost. In the campaign this is the company weight (plus a fixed muster weight).",
+    "presetFormat": "[race, role, weapon, armor, col, row, offhand]"
+  },
+  "board": {
+    "cols": 7,
+    "rows": 8,
+    "enemyRows": [
+      0,
+      1,
+      2
+    ],
+    "playerRows": [
+      5,
+      6,
+      7
+    ],
+    "maxTurns": 30,
+    "maxCompaniesPerSide": 21
+  },
+  "roles": {
+    "infantry": {
+      "name": "Infantry",
+      "hp": 100,
+      "atk": 8,
+      "move": 1,
+      "init": 2,
+      "beats": [
+        "archers"
+      ],
+      "prefersWeaponClass": "sword",
+      "weaponFit": {
+        "sword": 1.0,
+        "spear": 0.9,
+        "bow": 0.6,
+        "thrown": 0.8,
+        "staff": 0.6
+      },
+      "int": 0,
+      "will": 1,
+      "text": "Front line. Beats Archers; Cavalry beats it."
+    },
+    "archers": {
+      "name": "Archers",
+      "hp": 55,
+      "atk": 13,
+      "move": 1,
+      "init": 3,
+      "beats": "cavalry",
+      "prefersWeaponClass": "bow",
+      "weaponFit": {
+        "bow": 1.0,
+        "sword": 0.5,
+        "spear": 0.5,
+        "thrown": 1.0,
+        "staff": 0.9
+      },
+      "int": 1,
+      "will": 0,
+      "text": "Shooters. Hit hard but fragile: their armor counts for 70%. Beat Cavalry; Infantry beats them.",
+      "defMult": 0.7
+    },
+    "cavalry": {
+      "name": "Cavalry",
+      "hp": 90,
+      "atk": 11,
+      "move": 2,
+      "init": 4,
+      "beats": [
+        "infantry",
+        "rangers"
+      ],
+      "prefersWeaponClass": "spear",
+      "weaponFit": {
+        "spear": 1.0,
+        "sword": 0.9,
+        "bow": 0.6,
+        "thrown": 0.5,
+        "staff": 0.4
+      },
+      "charge": 1.5,
+      "int": 0,
+      "will": 0,
+      "text": "Fast chargers that ride around the line for the enemy's archers and mages. Beat Infantry and Rangers; Archers and Sentinels beat them, though a rider who reaches the archers still hits them at 90%. Only a spear charges (a lance hardest).",
+      "targeting": "backline",
+      "disadvantageVs": {
+        "archers": 0.9
+      }
+    },
+    "rangers": {
+      "name": "Rangers",
+      "hp": 65,
+      "atk": 10,
+      "move": 3,
+      "init": 4,
+      "beats": [],
+      "prefersWeaponClass": "bow",
+      "weaponFit": {
+        "bow": 1.0,
+        "sword": 0.7,
+        "spear": 0.6,
+        "thrown": 1.2,
+        "staff": 0.6
+      },
+      "int": 1,
+      "will": 1,
+      "text": "Fast mobile shooters (move 3). Flank the line to shoot the enemy's archers and mages, then the softest target; a slight edge over Archers and Mages. Easy prey for Cavalry.",
+      "edge": {
+        "archers": 1.1,
+        "mages": 1.1
+      },
+      "targeting": "backline",
+      "edgeNote": "0.61: rangers outflank: they go for the enemy company with the lowest defense (one already in range first) and deal x1.1 to back-line types (archers, mages). edge applies only when neither side beats the other. 0.81: rangers and cavalry flank: they rush the enemy's back line (shooters and mages), and strike whatever they can reach when they can't get there; with no back line left, rangers go for the lowest defense.",
+      "fallback": "softest"
+    },
+    "mages": {
+      "name": "Mages",
+      "hp": 60,
+      "atk": 6,
+      "move": 1,
+      "init": 3,
+      "beats": [
+        "sentinels"
+      ],
+      "prefersWeaponClass": "staff",
+      "weaponFit": {
+        "staff": 1.0,
+        "thrown": 0.9,
+        "bow": 0.5,
+        "sword": 0.5,
+        "spear": 0.4
+      },
+      "int": 1,
+      "will": 2,
+      "text": "Magic from range. Melt Sentinels (x1.8); no role has the edge on them.",
+      "advantageVs": {
+        "sentinels": 1.8
+      }
+    },
+    "sentinels": {
+      "name": "Sentinels",
+      "hp": 120,
+      "atk": 6,
+      "move": 1,
+      "init": 1,
+      "beats": [
+        "cavalry"
+      ],
+      "prefersWeaponClass": "spear",
+      "weaponFit": {
+        "spear": 1.0,
+        "sword": 0.9,
+        "thrown": 0.6,
+        "bow": 0.4,
+        "staff": 0.3
+      },
+      "int": 0,
+      "will": 0,
+      "abilities": [
+        "sentinel_ward"
+      ],
+      "text": "Slow iron walls that protect the companies beside them. Break charges; magic melts them."
+    },
+    "sovereign": {
+      "name": "Sovereign",
+      "hp": 120,
+      "atk": 12,
+      "move": 2,
+      "init": 4,
+      "int": 2,
+      "will": 2,
+      "beats": null,
+      "prefersWeaponClass": null,
+      "weaponFit": {
+        "sword": 1.0,
+        "bow": 1.0,
+        "spear": 1.0,
+        "thrown": 1.0,
+        "staff": 1.0
+      },
+      "hidden": true,
+      "anyRace": true
+    }
+  },
+  "races": {
+    "goblins": {
+      "name": "Goblins",
+      "single": "Goblin",
+      "side": "player",
+      "hp": 0.75,
+      "atk": 0.9,
+      "init": 1,
+      "support": {
+        "infantry": 1.0,
+        "archers": 0.9
+      },
+      "prefersWeaponClasses": [
+        "spear",
+        "bow"
+      ],
+      "cannotWear": [],
+      "lifesteal": 0,
+      "bowRange": 0,
+      "cost": 2,
+      "int": 2,
+      "will": 2,
+      "faction": "goblin_union",
+      "def": 0.85,
+      "unlockSupport": {
+        "cavalry": 1.0
+      },
+      "abilities": [
+        "hit_and_run"
+      ]
+    },
+    "vampires": {
+      "name": "Vampires",
+      "single": "Vampire",
+      "side": "player",
+      "hp": 1.0,
+      "atk": 1.1,
+      "init": 0,
+      "support": {
+        "infantry": 1.1,
+        "cavalry": 1.1
+      },
+      "prefersWeaponClasses": [
+        "sword"
+      ],
+      "cannotWear": [
+        "leather"
+      ],
+      "lifesteal": 0.1,
+      "bowRange": 0,
+      "cost": 7,
+      "int": 6,
+      "will": 6,
+      "faction": "vampire_board",
+      "def": 1.1,
+      "unlockSupport": {
+        "mages": 1.25
+      },
+      "abilities": [
+        "blood_magic"
+      ]
+    },
+    "darkelves": {
+      "name": "Dark Elves",
+      "single": "Dark Elf",
+      "side": "player",
+      "faction": "dark_elf_directorate",
+      "hp": 0.8,
+      "atk": 1.0,
+      "init": 1,
+      "support": {
+        "rangers": 1.25,
+        "archers": 1.1
+      },
+      "prefersWeaponClasses": [
+        "bow",
+        "thrown"
+      ],
+      "cannotWear": [
+        "plate"
+      ],
+      "lifesteal": 0,
+      "bowRange": 0,
+      "cost": 5,
+      "int": 5,
+      "will": 5,
+      "def": 0.9,
+      "unlockSupport": {
+        "infantry": 1.1
+      },
+      "abilities": [
+        "shadowstep"
+      ]
+    },
+    "succubi": {
+      "name": "Succubi",
+      "single": "Succubus",
+      "side": "player",
+      "faction": "succubus_coven",
+      "hp": 0.8,
+      "atk": 1.1,
+      "init": 0,
+      "support": {
+        "mages": 1.25,
+        "rangers": 1.0
+      },
+      "prefersWeaponClasses": [
+        "staff"
+      ],
+      "cannotWear": [
+        "plate"
+      ],
+      "lifesteal": 0,
+      "bowRange": 0,
+      "cost": 5,
+      "int": 8,
+      "will": 8,
+      "def": 0.8,
+      "unlockSupport": {
+        "cavalry": 1.0
+      },
+      "abilities": [
+        "beguile"
+      ]
+    },
+    "hellforged": {
+      "name": "Hellforged",
+      "single": "Hellforged",
+      "side": "player",
+      "faction": "imp_foundry",
+      "hp": 1.2,
+      "atk": 0.9,
+      "init": -1,
+      "support": {
+        "sentinels": 1.2,
+        "infantry": 0.9
+      },
+      "prefersWeaponClasses": [
+        "spear"
+      ],
+      "cannotWear": [
+        "leather"
+      ],
+      "lifesteal": 0,
+      "bowRange": 0,
+      "cost": 6,
+      "int": 0,
+      "will": 0,
+      "def": 1.2,
+      "unlockSupport": {
+        "archers": 1.0
+      },
+      "abilities": [
+        "siege_shot"
+      ]
+    },
+    "humans": {
+      "name": "Humans",
+      "single": "Human",
+      "side": "enemy",
+      "hp": 1.0,
+      "atk": 1.0,
+      "init": 0,
+      "support": {
+        "infantry": 1.0,
+        "archers": 1.0,
+        "cavalry": 1.1
+      },
+      "prefersWeaponClasses": [
+        "sword"
+      ],
+      "cannotWear": [],
+      "lifesteal": 0,
+      "bowRange": 0,
+      "cost": 4,
+      "int": 3,
+      "will": 3,
+      "terrainAtk": {},
+      "def": 1.0
+    },
+    "elves": {
+      "name": "Elves",
+      "single": "Elf",
+      "side": "enemy",
+      "hp": 0.9,
+      "atk": 1.0,
+      "init": 1,
+      "support": {
+        "rangers": 1.25,
+        "cavalry": 0.9,
+        "mages": 1.15
+      },
+      "prefersWeaponClasses": [
+        "bow"
+      ],
+      "cannotWear": [
+        "plate"
+      ],
+      "lifesteal": 0,
+      "bowRange": 1,
+      "cost": 5,
+      "int": 6,
+      "will": 5,
+      "terrainAtk": {
+        "forest": 1.15,
+        "ley": 1.1
+      },
+      "def": 0.9
+    },
+    "devil": {
+      "name": "The Devil",
+      "single": "Devil",
+      "side": "boss",
+      "hp": 1.0,
+      "atk": 1.0,
+      "init": 1,
+      "int": 8,
+      "will": 8,
+      "support": {
+        "sovereign": 1.0
+      },
+      "prefersWeaponClasses": [],
+      "cannotWear": [],
+      "lifesteal": 0,
+      "bowRange": 0,
+      "cost": 0,
+      "def": 1.0
+    },
+    "dwarves": {
+      "name": "Dwarves",
+      "single": "Dwarf",
+      "side": "enemy",
+      "hp": 1.15,
+      "atk": 1.0,
+      "init": -1,
+      "support": {
+        "infantry": 1.15,
+        "archers": 1.05,
+        "mages": 0.85
+      },
+      "prefersWeaponClasses": [
+        "spear"
+      ],
+      "cannotWear": [
+        "leather"
+      ],
+      "lifesteal": 0,
+      "bowRange": 0,
+      "cost": 5,
+      "int": 1,
+      "will": 7,
+      "terrainAtk": {
+        "mountain": 1.15,
+        "hills": 1.1,
+        "swamp": 0.9,
+        "river": 0.9
+      },
+      "text": "Short, stubborn and heavily armoured. Slow to act, hard to kill, and rune-scarred against magic. No cavalry: the ponies unionised.",
+      "def": 1.2
+    },
+    "lizardmen": {
+      "name": "Lizardmen",
+      "single": "Lizardman",
+      "side": "enemy",
+      "hp": 1.1,
+      "atk": 1.05,
+      "init": 1,
+      "support": {
+        "archers": 0.85,
+        "cavalry": 1.1,
+        "mages": 0.95,
+        "rangers": 1.0
+      },
+      "prefersWeaponClasses": [
+        "spear",
+        "thrown"
+      ],
+      "cannotWear": [
+        "plate"
+      ],
+      "lifesteal": 0,
+      "bowRange": 0,
+      "cost": 4,
+      "int": 2,
+      "will": 2,
+      "terrainAtk": {
+        "swamp": 1.2,
+        "jungle": 1.15,
+        "river": 1.1,
+        "snow": 0.8,
+        "desert": 1.05
+      },
+      "text": "Cold-blooded raiders who ride raptors and throw spears. Deadly in wetlands, sluggish in snow. Plate does not fit over scales.",
+      "def": 1.1
+    },
+    "golems": {
+      "name": "Golems",
+      "single": "Golem",
+      "side": "enemy",
+      "hp": 1.4,
+      "atk": 1.0,
+      "init": -2,
+      "support": {
+        "sentinels": 1.1,
+        "infantry": 1.15
+      },
+      "prefersWeaponClasses": [
+        "sword"
+      ],
+      "cannotWear": [
+        "leather",
+        "chain"
+      ],
+      "lifesteal": 0,
+      "bowRange": 0,
+      "cost": 6,
+      "int": 0,
+      "will": 10,
+      "terrainAtk": {
+        "quarry": 1.1,
+        "swamp": 0.85,
+        "river": 0.85,
+        "ley": 0.9
+      },
+      "text": "Animated stone in plate fittings. The slowest thing on any battlefield and nearly immune to magic, but they sink in mud and rivers.",
+      "def": 1.25
+    }
+  },
+  "raceMatchups": {
+    "goblins": {
+      "humans": 1.0,
+      "elves": 1.1,
+      "dwarves": 0.9,
+      "lizardmen": 1.0,
+      "golems": 0.9
+    },
+    "vampires": {
+      "humans": 1.2,
+      "elves": 0.8,
+      "dwarves": 1.0,
+      "lizardmen": 1.15,
+      "golems": 0.8
+    },
+    "humans": {
+      "goblins": 1.0,
+      "vampires": 0.9,
+      "darkelves": 1.0,
+      "succubi": 0.9,
+      "hellforged": 1.0
+    },
+    "elves": {
+      "goblins": 0.95,
+      "vampires": 1.2,
+      "darkelves": 1.15,
+      "succubi": 1.0,
+      "hellforged": 1.0
+    },
+    "devil": {},
+    "darkelves": {
+      "humans": 1.0,
+      "elves": 1.15,
+      "dwarves": 1.1,
+      "lizardmen": 1.0,
+      "golems": 0.9
+    },
+    "succubi": {
+      "humans": 1.1,
+      "elves": 0.9,
+      "dwarves": 1.1,
+      "lizardmen": 1.1,
+      "golems": 0.7
+    },
+    "hellforged": {
+      "humans": 1.0,
+      "elves": 1.0,
+      "dwarves": 1.0,
+      "lizardmen": 1.0,
+      "golems": 1.15
+    },
+    "dwarves": {
+      "goblins": 1.15,
+      "vampires": 1.0,
+      "darkelves": 1.0,
+      "succubi": 0.9,
+      "hellforged": 1.05
+    },
+    "lizardmen": {
+      "goblins": 1.1,
+      "vampires": 0.9,
+      "darkelves": 1.0,
+      "succubi": 1.0,
+      "hellforged": 0.9
+    },
+    "golems": {
+      "goblins": 1.1,
+      "vampires": 1.0,
+      "darkelves": 1.0,
+      "succubi": 1.0,
+      "hellforged": 0.85
+    }
+  },
+  "weaponClasses": {
+    "sword": {
+      "name": "Sword",
+      "weakAgainst": "plate",
+      "strongAgainst": "leather"
+    },
+    "bow": {
+      "name": "Bow",
+      "weakAgainst": "chain",
+      "strongAgainst": "plate"
+    },
+    "spear": {
+      "name": "Spear",
+      "weakAgainst": "leather",
+      "strongAgainst": "chain"
+    },
+    "thrown": {
+      "name": "Thrown",
+      "weakAgainst": null,
+      "strongAgainst": null
+    },
+    "staff": {
+      "name": "Staff",
+      "weakAgainst": null,
+      "strongAgainst": null
+    }
+  },
+  "armorTypes": {
+    "plate": {
+      "name": "Plate"
+    },
+    "chain": {
+      "name": "Chain"
+    },
+    "leather": {
+      "name": "Leather"
+    }
+  },
+  "weapons": {
+    "shortsword": {
+      "name": "Short sword",
+      "class": "sword",
+      "atk": 2,
+      "range": 1,
+      "init": 1,
+      "cost": 2,
+      "hands": 1
+    },
+    "longsword": {
+      "name": "Longsword",
+      "class": "sword",
+      "atk": 5,
+      "range": 1,
+      "init": -1,
+      "cost": 3,
+      "hands": 2
+    },
+    "shortbow": {
+      "name": "Shortbow",
+      "class": "bow",
+      "atk": 3,
+      "range": 2,
+      "init": 0,
+      "cost": 2,
+      "hands": 2
+    },
+    "longbow": {
+      "name": "Longbow",
+      "class": "bow",
+      "atk": 5,
+      "range": 3,
+      "init": -1,
+      "pierce": 0.5,
+      "cost": 4,
+      "hands": 2
+    },
+    "pike": {
+      "name": "Pike",
+      "class": "spear",
+      "atk": 3,
+      "range": 1,
+      "init": 0,
+      "brace": true,
+      "cost": 2,
+      "hands": 2
+    },
+    "lance": {
+      "name": "Lance",
+      "class": "spear",
+      "atk": 2,
+      "range": 1,
+      "init": 0,
+      "charge": 2.0,
+      "cost": 3,
+      "hands": 1
+    },
+    "hellfire_flask": {
+      "name": "Hellfire flask",
+      "class": "thrown",
+      "atk": 6,
+      "range": 2,
+      "init": 0,
+      "cost": 4,
+      "abilities": [
+        "flask_blast"
+      ],
+      "hands": 1,
+      "damage": "magic"
+    },
+    "twin_knives": {
+      "name": "Twin knives",
+      "class": "sword",
+      "atk": 2,
+      "range": 1,
+      "init": 1,
+      "cost": 3,
+      "abilities": [
+        "twin_strike"
+      ],
+      "hands": 2
+    },
+    "hex_staff": {
+      "name": "Hex staff",
+      "class": "staff",
+      "damage": "magic",
+      "atk": 5,
+      "range": 2,
+      "init": 0,
+      "hands": 2,
+      "int": 1,
+      "cost": 4,
+      "mageTitle": "Hex Mage"
+    },
+    "fire_staff": {
+      "name": "Fire staff",
+      "mageTitle": "Fire Mage",
+      "class": "staff",
+      "damage": "magic",
+      "atk": 7,
+      "range": 3,
+      "init": 0,
+      "hands": 2,
+      "int": 1,
+      "cost": 5,
+      "abilities": [
+        "fire_blast"
+      ],
+      "targeting": "furthest"
+    },
+    "frost_staff": {
+      "name": "Frost staff",
+      "mageTitle": "Ice Mage",
+      "class": "staff",
+      "damage": "magic",
+      "atk": 4,
+      "range": 2,
+      "init": 0,
+      "hands": 2,
+      "int": 1,
+      "cost": 4,
+      "abilities": [
+        "frostbite"
+      ],
+      "vsRoles": {
+        "cavalry": 1.3,
+        "rangers": 1.3
+      },
+      "vsRaces": {
+        "lizardmen": 1.3
+      }
+    },
+    "storm_staff": {
+      "name": "Storm staff",
+      "mageTitle": "Lightning Mage",
+      "class": "staff",
+      "damage": "magic",
+      "atk": 5,
+      "range": 2,
+      "init": 0,
+      "hands": 2,
+      "int": 1,
+      "cost": 5,
+      "abilities": [
+        "chain_lightning"
+      ],
+      "vsArmor": {
+        "plate": 1.3,
+        "chain": 1.2,
+        "leather": 0.7,
+        "none": 0.7
+      }
+    },
+    "mending_staff": {
+      "name": "Mending staff",
+      "mageTitle": "Healer",
+      "class": "staff",
+      "damage": "magic",
+      "atk": 2,
+      "range": 2,
+      "init": 0,
+      "hands": 2,
+      "int": 1,
+      "cost": 4,
+      "abilities": [
+        "mend"
+      ],
+      "enemyOnly": true
+    },
+    "greatsword": {
+      "name": "Greatsword",
+      "class": "sword",
+      "atk": 8,
+      "range": 1,
+      "init": -3,
+      "cost": 11,
+      "hands": 2,
+      "abilities": [
+        "cleave"
+      ]
+    },
+    "halberd": {
+      "name": "Halberd",
+      "class": "spear",
+      "atk": 6,
+      "range": 1,
+      "init": -1,
+      "pierce": 0.3,
+      "brace": true,
+      "cost": 7,
+      "hands": 2
+    },
+    "hoplite_spear": {
+      "name": "Hoplite spear",
+      "class": "spear",
+      "atk": 3,
+      "range": 1,
+      "init": 1,
+      "brace": true,
+      "cost": 3,
+      "hands": 1,
+      "charge": 2.0
+    },
+    "crossbow": {
+      "name": "Crossbow",
+      "class": "bow",
+      "atk": 8,
+      "range": 2,
+      "init": -3,
+      "pierce": 0.8,
+      "cost": 8,
+      "hands": 2
+    },
+    "horn_bow": {
+      "name": "Horn bow",
+      "class": "bow",
+      "atk": 4,
+      "range": 4,
+      "init": 1,
+      "cost": 4,
+      "hands": 1,
+      "abilities": [
+        "parthian_shot"
+      ]
+    },
+    "javelins": {
+      "name": "Javelins",
+      "class": "thrown",
+      "atk": 2,
+      "range": 2,
+      "init": 0,
+      "cost": 2,
+      "hands": 1
+    },
+    "sulphur_bomb": {
+      "name": "Sulphur bomb",
+      "class": "thrown",
+      "damage": "magic",
+      "atk": 5,
+      "range": 3,
+      "init": -1,
+      "cost": 5,
+      "hands": 1,
+      "abilities": [
+        "bomb_blast"
+      ]
+    },
+    "throwing_axes": {
+      "name": "Throwing axes",
+      "class": "thrown",
+      "atk": 3,
+      "range": 2,
+      "init": 1,
+      "cost": 4,
+      "hands": 1,
+      "abilities": [
+        "axe_flurry"
+      ]
+    }
+  },
+  "armors": {
+    "jerkin": {
+      "name": "Jerkin",
+      "type": "leather",
+      "def": 2,
+      "init": 1,
+      "move": 0,
+      "resist": 0.75,
+      "cost": 1
+    },
+    "brigandine": {
+      "name": "Brigandine",
+      "type": "leather",
+      "def": 4,
+      "init": 0,
+      "move": 0,
+      "resist": 0.65,
+      "cost": 3
+    },
+    "mailshirt": {
+      "name": "Mail shirt",
+      "type": "chain",
+      "def": 4,
+      "init": 0,
+      "move": 0,
+      "resist": 0.75,
+      "cost": 2
+    },
+    "hauberk": {
+      "name": "Hauberk",
+      "type": "chain",
+      "def": 6,
+      "init": -1,
+      "move": 0,
+      "resist": 0.65,
+      "cost": 3
+    },
+    "breastplate": {
+      "name": "Breastplate",
+      "type": "plate",
+      "def": 6,
+      "init": -1,
+      "move": 0,
+      "resist": 0.7,
+      "cost": 3
+    },
+    "fullplate": {
+      "name": "Full plate",
+      "type": "plate",
+      "def": 9,
+      "init": -2,
+      "move": -1,
+      "resist": 0.6,
+      "cost": 8
+    },
+    "hide_armor": {
+      "name": "Hide armor",
+      "type": "leather",
+      "def": 5,
+      "init": -1,
+      "move": 0,
+      "resist": 0.6,
+      "cost": 3
+    },
+    "shadow_leathers": {
+      "name": "Shadow leathers",
+      "type": "leather",
+      "def": 2,
+      "init": 3,
+      "move": 0,
+      "resist": 0.8,
+      "cost": 3
+    },
+    "lamellar": {
+      "name": "Lamellar",
+      "type": "chain",
+      "def": 8,
+      "init": -2,
+      "move": 0,
+      "resist": 0.6,
+      "cost": 4
+    },
+    "warded_mail": {
+      "name": "Warded mail",
+      "type": "chain",
+      "def": 5,
+      "init": 0,
+      "move": 0,
+      "resist": 0.7,
+      "will": 4,
+      "cost": 4
+    },
+    "gothic_plate": {
+      "name": "Gothic plate",
+      "type": "plate",
+      "def": 12,
+      "init": -3,
+      "move": -1,
+      "resist": 0.5,
+      "cost": 12
+    },
+    "rune_plate": {
+      "name": "Rune plate",
+      "type": "plate",
+      "def": 7,
+      "init": -1,
+      "move": 0,
+      "resist": 0.65,
+      "will": 5,
+      "cost": 12
+    }
+  },
+  "rules": {
+    "defenseScale": 20,
+    "noWeaponAtk": 0.5,
+    "noArmorInit": 1,
+    "strongAgainstArmor": 1.3,
+    "roleAdvantage": 1.65,
+    "roleDisadvantage": 0.6,
+    "unitSynergy": 1.15,
+    "roleSynergy": 1.15,
+    "rangedAdjacentPenalty": 0.5,
+    "archerAdjacentDef": 0.5,
+    "luck": 0,
+    "outcomes": {
+      "full": 0.7,
+      "victory": 0.4
+    },
+    "intToMagicAttack": 1.5,
+    "magicDefenseScale": 1.0,
+    "magicNote": "Magic attack = (Int x 1.5 + weapon attack) x role fit x race-in-role. Magic ignores armor; it is reduced by the target's Will: x 20 / (20 + target Will).",
+    "armyMix": {
+      "1": {
+        "name": "Unified command",
+        "buffMult": 1.1,
+        "text": "Battle doctrine bonuses +10%."
+      },
+      "2": {
+        "name": "Neutral",
+        "text": "No modifier."
+      },
+      "3": {
+        "name": "Divided command",
+        "atk": 0.95,
+        "init": -1,
+        "text": "Attack −5%, initiative −1."
+      },
+      "4": {
+        "name": "Infighting",
+        "atk": 0.9,
+        "init": -1,
+        "buffMult": 0.75,
+        "text": "Attack −10%, initiative −1, battle doctrine bonuses −25%."
+      },
+      "5": {
+        "name": "Chaos",
+        "atk": 0.85,
+        "init": -2,
+        "noDoctrines": true,
+        "text": "Attack −15%, initiative −2, doctrines never activate."
+      }
+    },
+    "rivalAdjacentDef": -1,
+    "surrounded": [
+      {
+        "enemies": 3,
+        "atk": 0.7,
+        "taken": 1.3
+      },
+      {
+        "enemies": 4,
+        "atk": 0.5,
+        "taken": 1.5
+      }
+    ],
+    "surroundedNote": "Surrounded (0.15): a company with 3 enemies next to it deals 30% less damage and takes 30% more; with 4 or more, 50% less and 50% more. Counted at the moment of each hit, for the attacker and the target separately.",
+    "armyMixNote": "Counted per side from the factions of its races. The buff multiplier scales the battle doctrine only. Rival companies never count toward each other's formations, and a company next to a rival gets the rivalAdjacentDef penalty.",
+    "healNote": "Healing = magic attack x Mend power. Healers pick the ally in range with the lowest HP share below the threshold.",
+    "luckNote": "Luck removed 2026-11-04: battles are fully deterministic. The same armies always produce the same battle.",
+    "terrainNote": "Terrain changes damage by role (both sides), movement, and magic: 'magic' multiplies all magic damage and healing. Some races fight better or worse on certain terrain (race terrainAtk).",
+    "formationNote": "Formations (0.8) are abilities checked live during the battle: a company that stands in the right relation to its allies (beside = same row, front = toward the enemy, behind, adjacent) gets the formation's effect and its drawback. Break the shape and both stop.",
+    "doctrineNote": "Battle doctrine (0.8) is chosen at muster and applies all battle regardless of placement. Placement presets (Line, Bulwark, Wedge, Skirmish) only arrange companies. Doctrine effects: atk (x), def (+), init (+), charge (+), range (+).",
+    "chargeNote": "0.57: only cavalry with a spear (class spear) charges; the lance charges harder (weapon charge).",
+    "roleDefNote": "0.57: a unit type may multiply its armor and off-hand defense (roles[].defMult; Archers 0.7).",
+    "thirdTypeNote": "0.58: each faction's third unit type (races[].unlockSupport) carries a signature ability (races[].abilities, limited by requires.role): Hit and run, Blood magic, Shadowstep, Beguile, Siege shot."
+  },
+  "terrains": {
+    "none": {
+      "name": "Open field",
+      "mods": {},
+      "text": "No cover, no excuses."
+    },
+    "swamp": {
+      "name": "Swamp",
+      "mods": {
+        "cavalry": 0.75
+      },
+      "move": {
+        "cavalry": -1
+      },
+      "text": "Knee-deep bog. Cavalry fights at 75% and moves slower."
+    },
+    "forest": {
+      "name": "Old forest",
+      "mods": {
+        "archers": 0.85,
+        "rangers": 0.9,
+        "cavalry": 0.85
+      },
+      "move": {
+        "cavalry": -1
+      },
+      "text": "Trees eat arrows and horses alike."
+    },
+    "hills": {
+      "name": "Rolling hills",
+      "mods": {
+        "archers": 1.15,
+        "rangers": 1.15,
+        "cavalry": 0.9
+      },
+      "text": "High ground for the bows; uphill for the horses."
+    },
+    "river": {
+      "name": "River ford",
+      "mods": {
+        "infantry": 0.9,
+        "sentinels": 0.9,
+        "cavalry": 0.85
+      },
+      "move": {
+        "infantry": -1,
+        "cavalry": -1
+      },
+      "text": "Everyone fights wet and slow, except whoever lives in rivers."
+    },
+    "snow": {
+      "name": "Snowfield",
+      "mods": {
+        "cavalry": 0.9,
+        "archers": 0.9,
+        "rangers": 0.9
+      },
+      "move": {
+        "cavalry": -1
+      },
+      "text": "Cold fingers, cold horses."
+    },
+    "desert": {
+      "name": "Scorched dunes",
+      "mods": {
+        "cavalry": 1.1,
+        "infantry": 0.9,
+        "sentinels": 0.9
+      },
+      "text": "Heat wears down anyone in a line; riders love the open sand."
+    },
+    "mountain": {
+      "name": "Mountain pass",
+      "mods": {
+        "cavalry": 0.7,
+        "infantry": 1.1,
+        "sentinels": 1.1
+      },
+      "move": {
+        "cavalry": -1
+      },
+      "text": "A narrow pass. Shield lines hold it; horses do not."
+    },
+    "jungle": {
+      "name": "Steaming jungle",
+      "mods": {
+        "archers": 0.8,
+        "rangers": 0.85,
+        "cavalry": 0.85
+      },
+      "magic": 1.1,
+      "text": "Vines, heat and strange spores. Magic grows here; arrows do not fly far."
+    },
+    "ruins": {
+      "name": "Ruined city",
+      "mods": {
+        "cavalry": 0.8,
+        "archers": 0.9,
+        "rangers": 1.1
+      },
+      "text": "Rubble and alleys: skirmishers thrive, charges stall."
+    },
+    "quarry": {
+      "name": "Stone quarry",
+      "mods": {
+        "archers": 0.9,
+        "rangers": 0.9
+      },
+      "magic": 0.85,
+      "text": "Dust and stone. Spells fizzle a little in the grit."
+    },
+    "ley": {
+      "name": "Ley-line nexus",
+      "mods": {},
+      "magic": 1.35,
+      "text": "The ground hums. Every spell and every heal is a third stronger, for both sides."
+    },
+    "saltflats": {
+      "name": "Null-salt flats",
+      "mods": {
+        "cavalry": 1.05
+      },
+      "magic": 0.6,
+      "text": "Magic-dead salt. Spells and heals lose 40% of their power."
+    },
+    "volcanic": {
+      "name": "Ash fields",
+      "mods": {
+        "infantry": 0.95,
+        "sentinels": 0.95
+      },
+      "magic": 1.15,
+      "text": "Hot ash and sulphur. Fire in the air makes magic stronger."
+    },
+    "storm": {
+      "name": "Thunder heath",
+      "mods": {
+        "archers": 0.8,
+        "rangers": 0.85
+      },
+      "magic": 1.2,
+      "text": "Wind ruins volleys; the charged air feeds magic."
+    },
+    "consecrated": {
+      "name": "Consecrated ground",
+      "mods": {
+        "infantry": 1.05
+      },
+      "magic": 0.8,
+      "text": "Holy ground dampens magic. Middle Management finds it itchy."
+    },
+    "clouds": {
+      "name": "Cloud deck",
+      "mods": {
+        "cavalry": 1.15,
+        "infantry": 0.9,
+        "sentinels": 0.9
+      },
+      "text": "Soft footing for walkers, open sky for riders."
+    }
+  },
+  "presets": {
+    "player": [
+      {
+        "name": "Starter kit",
+        "companies": [
+          [
+            "goblins",
+            "infantry",
+            "pike",
+            "jerkin",
+            2,
+            5,
+            null
+          ],
+          [
+            "goblins",
+            "infantry",
+            "pike",
+            "jerkin",
+            4,
+            5,
+            null
+          ],
+          [
+            "goblins",
+            "archers",
+            "shortbow",
+            "jerkin",
+            2,
+            6,
+            null
+          ],
+          [
+            "goblins",
+            "archers",
+            "shortbow",
+            "jerkin",
+            4,
+            6,
+            null
+          ],
+          [
+            "vampires",
+            "cavalry",
+            "shortsword",
+            "mailshirt",
+            1,
+            7,
+            "buckler"
+          ],
+          [
+            "vampires",
+            "cavalry",
+            "shortsword",
+            "mailshirt",
+            5,
+            7,
+            "buckler"
+          ]
+        ]
+      },
+      {
+        "name": "Vampire wall",
+        "companies": [
+          [
+            "vampires",
+            "infantry",
+            "longsword",
+            "hauberk",
+            1,
+            5,
+            null
+          ],
+          [
+            "vampires",
+            "infantry",
+            "longsword",
+            "hauberk",
+            3,
+            5,
+            null
+          ],
+          [
+            "vampires",
+            "infantry",
+            "longsword",
+            "hauberk",
+            5,
+            5,
+            null
+          ],
+          [
+            "goblins",
+            "archers",
+            "longbow",
+            "jerkin",
+            2,
+            6,
+            null
+          ],
+          [
+            "goblins",
+            "archers",
+            "longbow",
+            "jerkin",
+            4,
+            6,
+            null
+          ],
+          [
+            "vampires",
+            "cavalry",
+            "lance",
+            "brigandine",
+            3,
+            7,
+            null
+          ]
+        ]
+      },
+      {
+        "name": "Ability demo (try with research)",
+        "companies": [
+          [
+            "goblins",
+            "infantry",
+            "pike",
+            "hauberk",
+            2,
+            5,
+            null
+          ],
+          [
+            "goblins",
+            "infantry",
+            "pike",
+            "hauberk",
+            3,
+            5,
+            null
+          ],
+          [
+            "goblins",
+            "infantry",
+            "pike",
+            "hauberk",
+            4,
+            5,
+            null
+          ],
+          [
+            "vampires",
+            "infantry",
+            "twin_knives",
+            "brigandine",
+            1,
+            5,
+            null
+          ],
+          [
+            "goblins",
+            "archers",
+            "hellfire_flask",
+            "jerkin",
+            3,
+            6,
+            "ward_talisman"
+          ],
+          [
+            "goblins",
+            "archers",
+            "longbow",
+            "jerkin",
+            2,
+            6,
+            null
+          ],
+          [
+            "goblins",
+            "archers",
+            "longbow",
+            "jerkin",
+            4,
+            6,
+            null
+          ]
+        ]
+      },
+      {
+        "name": "Five factions (Chaos test)",
+        "companies": [
+          [
+            "goblins",
+            "archers",
+            "shortbow",
+            "jerkin",
+            2,
+            6,
+            null
+          ],
+          [
+            "vampires",
+            "cavalry",
+            "lance",
+            "mailshirt",
+            0,
+            6,
+            null
+          ],
+          [
+            "darkelves",
+            "rangers",
+            "longbow",
+            "jerkin",
+            4,
+            6,
+            null
+          ],
+          [
+            "succubi",
+            "mages",
+            "hex_staff",
+            "jerkin",
+            3,
+            7,
+            null
+          ],
+          [
+            "hellforged",
+            "sentinels",
+            "pike",
+            "fullplate",
+            3,
+            5,
+            null
+          ],
+          [
+            "goblins",
+            "infantry",
+            "pike",
+            "jerkin",
+            2,
+            5,
+            null
+          ]
+        ]
+      },
+      {
+        "name": "Hellforged wall + Dark Elf rangers",
+        "companies": [
+          [
+            "hellforged",
+            "sentinels",
+            "pike",
+            "fullplate",
+            2,
+            5,
+            null
+          ],
+          [
+            "hellforged",
+            "sentinels",
+            "pike",
+            "fullplate",
+            4,
+            5,
+            null
+          ],
+          [
+            "hellforged",
+            "sentinels",
+            "shortsword",
+            "breastplate",
+            3,
+            5,
+            "shield"
+          ],
+          [
+            "darkelves",
+            "rangers",
+            "longbow",
+            "jerkin",
+            2,
+            6,
+            null
+          ],
+          [
+            "darkelves",
+            "rangers",
+            "longbow",
+            "jerkin",
+            4,
+            6,
+            null
+          ]
+        ]
+      },
+      {
+        "name": "Succubus coven with Goblin screen",
+        "companies": [
+          [
+            "succubi",
+            "mages",
+            "hex_staff",
+            "jerkin",
+            2,
+            6,
+            null
+          ],
+          [
+            "succubi",
+            "mages",
+            "hex_staff",
+            "jerkin",
+            4,
+            6,
+            null
+          ],
+          [
+            "succubi",
+            "mages",
+            "hex_staff",
+            "brigandine",
+            3,
+            7,
+            null
+          ],
+          [
+            "goblins",
+            "infantry",
+            "pike",
+            "mailshirt",
+            2,
+            5,
+            null
+          ],
+          [
+            "goblins",
+            "infantry",
+            "pike",
+            "mailshirt",
+            3,
+            5,
+            null
+          ],
+          [
+            "goblins",
+            "infantry",
+            "pike",
+            "mailshirt",
+            4,
+            5,
+            null
+          ]
+        ]
+      }
+    ],
+    "enemy": [
+      {
+        "name": "Elven woods",
+        "terrain": "none",
+        "companies": [
+          [
+            "elves",
+            "archers",
+            "longbow",
+            "jerkin",
+            1,
+            1,
+            null
+          ],
+          [
+            "elves",
+            "archers",
+            "longbow",
+            "brigandine",
+            3,
+            1,
+            null
+          ],
+          [
+            "elves",
+            "archers",
+            "shortbow",
+            "jerkin",
+            5,
+            1,
+            null
+          ],
+          [
+            "elves",
+            "infantry",
+            "shortsword",
+            "mailshirt",
+            2,
+            2,
+            "buckler"
+          ],
+          [
+            "humans",
+            "infantry",
+            "longsword",
+            "mailshirt",
+            4,
+            2,
+            null
+          ],
+          [
+            "elves",
+            "cavalry",
+            "lance",
+            "hauberk",
+            3,
+            0,
+            null
+          ]
+        ]
+      },
+      {
+        "name": "Saint Aldric's Mire",
+        "terrain": "swamp",
+        "companies": [
+          [
+            "humans",
+            "infantry",
+            "longsword",
+            "hauberk",
+            1,
+            2,
+            null
+          ],
+          [
+            "humans",
+            "infantry",
+            "shortsword",
+            "fullplate",
+            3,
+            2,
+            "shield"
+          ],
+          [
+            "humans",
+            "infantry",
+            "longsword",
+            "mailshirt",
+            5,
+            2,
+            null
+          ],
+          [
+            "humans",
+            "archers",
+            "longbow",
+            "hauberk",
+            2,
+            1,
+            null
+          ],
+          [
+            "elves",
+            "archers",
+            "shortbow",
+            "jerkin",
+            4,
+            1,
+            null
+          ],
+          [
+            "humans",
+            "cavalry",
+            "lance",
+            "breastplate",
+            3,
+            0,
+            null
+          ]
+        ]
+      },
+      {
+        "name": "Knight country",
+        "terrain": "none",
+        "companies": [
+          [
+            "humans",
+            "cavalry",
+            "lance",
+            "fullplate",
+            1,
+            2,
+            "shield"
+          ],
+          [
+            "humans",
+            "cavalry",
+            "lance",
+            "breastplate",
+            3,
+            2,
+            "shield"
+          ],
+          [
+            "humans",
+            "cavalry",
+            "pike",
+            "fullplate",
+            5,
+            2,
+            null
+          ],
+          [
+            "humans",
+            "infantry",
+            "shortsword",
+            "breastplate",
+            2,
+            1,
+            "shield"
+          ],
+          [
+            "humans",
+            "archers",
+            "longbow",
+            "hauberk",
+            4,
+            1,
+            null
+          ],
+          [
+            "humans",
+            "cavalry",
+            "longsword",
+            "hauberk",
+            3,
+            0,
+            null
+          ]
+        ]
+      },
+      {
+        "name": "Mage college",
+        "terrain": "none",
+        "companies": [
+          [
+            "humans",
+            "infantry",
+            "shortsword",
+            "mailshirt",
+            2,
+            2,
+            "shield"
+          ],
+          [
+            "humans",
+            "infantry",
+            "pike",
+            "hauberk",
+            3,
+            2,
+            null
+          ],
+          [
+            "humans",
+            "infantry",
+            "shortsword",
+            "mailshirt",
+            4,
+            2,
+            "shield"
+          ],
+          [
+            "elves",
+            "mages",
+            "fire_staff",
+            "jerkin",
+            2,
+            1,
+            null
+          ],
+          [
+            "humans",
+            "mages",
+            "frost_staff",
+            "brigandine",
+            4,
+            1,
+            null
+          ],
+          [
+            "elves",
+            "mages",
+            "storm_staff",
+            "jerkin",
+            3,
+            1,
+            null
+          ],
+          [
+            "humans",
+            "mages",
+            "mending_staff",
+            "jerkin",
+            3,
+            0,
+            null
+          ]
+        ]
+      },
+      {
+        "name": "Battle priests (healers + knights)",
+        "terrain": "none",
+        "companies": [
+          [
+            "humans",
+            "cavalry",
+            "lance",
+            "breastplate",
+            1,
+            2,
+            "shield"
+          ],
+          [
+            "humans",
+            "cavalry",
+            "lance",
+            "breastplate",
+            5,
+            2,
+            "shield"
+          ],
+          [
+            "humans",
+            "infantry",
+            "longsword",
+            "hauberk",
+            3,
+            2,
+            null
+          ],
+          [
+            "humans",
+            "mages",
+            "mending_staff",
+            "jerkin",
+            2,
+            1,
+            null
+          ],
+          [
+            "humans",
+            "mages",
+            "mending_staff",
+            "jerkin",
+            4,
+            1,
+            null
+          ],
+          [
+            "elves",
+            "archers",
+            "longbow",
+            "jerkin",
+            3,
+            1,
+            null
+          ]
+        ]
+      },
+      {
+        "name": "Storm and frost",
+        "terrain": "none",
+        "companies": [
+          [
+            "humans",
+            "infantry",
+            "pike",
+            "hauberk",
+            2,
+            2,
+            null
+          ],
+          [
+            "humans",
+            "infantry",
+            "pike",
+            "hauberk",
+            4,
+            2,
+            null
+          ],
+          [
+            "elves",
+            "mages",
+            "frost_staff",
+            "jerkin",
+            1,
+            1,
+            null
+          ],
+          [
+            "elves",
+            "mages",
+            "frost_staff",
+            "jerkin",
+            5,
+            1,
+            null
+          ],
+          [
+            "elves",
+            "mages",
+            "storm_staff",
+            "jerkin",
+            3,
+            1,
+            null
+          ],
+          [
+            "humans",
+            "mages",
+            "storm_staff",
+            "brigandine",
+            3,
+            0,
+            null
+          ]
+        ]
+      }
+    ]
+  },
+  "abilities": {
+    "shield_wall": {
+      "name": "Shield wall",
+      "kind": "formation",
+      "requires": {
+        "role": [
+          "infantry",
+          "sentinels"
+        ],
+        "offhand": [
+          "shield",
+          "buckler",
+          "tower_shield",
+          "spiked_buckler"
+        ]
+      },
+      "checks": [
+        {
+          "with": {
+            "offhand": [
+              "shield",
+              "buckler",
+              "tower_shield",
+              "spiked_buckler"
+            ]
+          },
+          "where": "adjacent",
+          "min": 1
+        }
+      ],
+      "effect": {
+        "def": 3,
+        "rangedTaken": 0.85
+      },
+      "drawback": {
+        "init": -1
+      },
+      "text": "Skjaldborg. Shield-bearing infantry with another shield next to it: +3 defense, ranged hits 15% weaker. Drawback: −1 initiative."
+    },
+    "dread": {
+      "name": "Dread",
+      "kind": "aura",
+      "radius": 1,
+      "affects": "enemies",
+      "effect": {
+        "atk": 0.85
+      },
+      "text": "Enemies next to this company deal 15% less damage."
+    },
+    "war_drums": {
+      "name": "War drums",
+      "kind": "aura",
+      "radius": 2,
+      "affects": "allies",
+      "effect": {
+        "init": 1
+      },
+      "text": "Allies within 2 hexes act 1 initiative earlier."
+    },
+    "flask_blast": {
+      "name": "Flask blast",
+      "kind": "aoe",
+      "radius": 1,
+      "splash": 0.5,
+      "friendlyFire": true,
+      "text": "Hits everything next to the target for 50%, including your own companies."
+    },
+    "volley": {
+      "name": "Volley",
+      "kind": "aoe",
+      "radius": 1,
+      "splash": 0.3,
+      "friendlyFire": false,
+      "text": "Arrows also hit enemies next to the target for 30%. Never hits your own companies.",
+      "requires": {
+        "weaponClass": [
+          "bow"
+        ]
+      }
+    },
+    "twin_strike": {
+      "name": "Twin strike",
+      "kind": "multi",
+      "attacks": 2,
+      "text": "Attacks twice per turn."
+    },
+    "shield_block": {
+      "name": "Shield block",
+      "kind": "guard",
+      "vs": "ranged",
+      "mult": 0.7,
+      "text": "Ranged hits against this company deal 30% less.",
+      "requires": {
+        "offhand": [
+          "shield"
+        ]
+      }
+    },
+    "offhand_strike": {
+      "name": "Off-hand strike",
+      "kind": "multi",
+      "attacks": 2,
+      "extraScale": 0.5,
+      "text": "Second attack each turn at 50%."
+    },
+    "phalanx": {
+      "name": "Phalanx",
+      "kind": "formation",
+      "requires": {
+        "role": [
+          "infantry",
+          "sentinels"
+        ],
+        "weaponClass": [
+          "spear"
+        ]
+      },
+      "checks": [
+        {
+          "with": {
+            "weaponClass": [
+              "spear"
+            ]
+          },
+          "where": "adjacent",
+          "min": 2
+        }
+      ],
+      "effect": {
+        "def": 2,
+        "atk": 1.1
+      },
+      "drawback": {
+        "init": -1
+      },
+      "text": "Greek phalanx. Spear Infantry or Sentinels with 2+ spears next to them: +2 defense, +10% attack. Drawback: −1 initiative (it turns slowly)."
+    },
+    "loose_order": {
+      "name": "Skirmish screen",
+      "kind": "formation",
+      "requires": {
+        "role": [
+          "archers",
+          "rangers"
+        ]
+      },
+      "checks": [
+        {
+          "where": "adjacent",
+          "max": 0
+        }
+      ],
+      "effect": {
+        "init": 1,
+        "atk": 1.1
+      },
+      "drawback": {
+        "def": -1
+      },
+      "text": "Velites in loose order. Archers with no ally next to them: +1 initiative, +10% attack. Drawback: −1 defense."
+    },
+    "sentinel_ward": {
+      "name": "Ward of iron",
+      "kind": "aura",
+      "radius": 1,
+      "affects": "allies",
+      "effect": {
+        "def": 2
+      },
+      "text": "Allies next to this Sentinel gain +2 defense."
+    },
+    "fire_blast": {
+      "name": "Fireball",
+      "kind": "aoe",
+      "radius": 1,
+      "splash": 0.3,
+      "friendlyFire": true,
+      "text": "Burns everything next to the target for 30%, friend and foe alike. The fire staff reaches 3 hexes and aims at the furthest enemy it can reach, away from your own line."
+    },
+    "frostbite": {
+      "name": "Frostbite",
+      "kind": "freeze",
+      "slow": 99,
+      "turns": 1,
+      "text": "Each hit roots the target: it cannot move until the end of its next turn. A Champion resists: after each thaw he cannot be frozen again for a turn. Frost deals ×1.3 to Cavalry, Rangers and cold-blooded Lizardmen."
+    },
+    "chain_lightning": {
+      "name": "Chain lightning",
+      "kind": "chain",
+      "jumps": 1,
+      "scale": 0.6,
+      "text": "Each hit on a company in plate or chain arcs to 1 more armored enemy next to it for 60% (never to leather or the unarmored). Lightning loves metal: ×1.3 against plate, ×1.2 against chain, ×0.7 against leather or no armor.",
+      "armored": [
+        "plate",
+        "chain"
+      ]
+    },
+    "mend": {
+      "name": "Mend",
+      "kind": "heal",
+      "power": 1.0,
+      "threshold": 0.75,
+      "text": "Never attacks. Heals the most wounded ally in range (below 75% HP) by its magic attack; when nobody needs healing it follows the front line."
+    },
+    "testudo": {
+      "name": "Testudo",
+      "kind": "formation",
+      "requires": {
+        "role": [
+          "infantry",
+          "sentinels"
+        ],
+        "offhand": [
+          "shield",
+          "tower_shield"
+        ]
+      },
+      "checks": [
+        {
+          "with": {
+            "offhand": [
+              "shield",
+              "tower_shield"
+            ]
+          },
+          "where": "adjacent",
+          "min": 3
+        }
+      ],
+      "effect": {
+        "rangedTaken": 0.5,
+        "def": 1
+      },
+      "drawback": {
+        "atk": 0.8,
+        "init": -2
+      },
+      "text": "Roman tortoise. Shield infantry with 3+ shields next to it: ranged hits halved, +1 defense. Drawback: −20% attack, −2 initiative."
+    },
+    "schiltron": {
+      "name": "Schiltron",
+      "kind": "formation",
+      "requires": {
+        "weaponClass": [
+          "spear"
+        ]
+      },
+      "checks": [
+        {
+          "with": {
+            "weaponClass": [
+              "spear"
+            ]
+          },
+          "where": "adjacent",
+          "min": 3
+        }
+      ],
+      "effect": {
+        "brace": true,
+        "def": 1
+      },
+      "drawback": {
+        "atk": 0.85
+      },
+      "text": "Scottish hedgehog. A spear company with 3+ spears around it sets against cavalry (no charge bonus, it strikes first) and gets +1 defense. Drawback: −15% attack."
+    },
+    "cuneus": {
+      "name": "Cuneus",
+      "kind": "formation",
+      "requires": {
+        "role": [
+          "cavalry"
+        ]
+      },
+      "checks": [
+        {
+          "with": {
+            "role": [
+              "cavalry"
+            ]
+          },
+          "where": "behind",
+          "min": 1
+        }
+      ],
+      "effect": {
+        "charge": 0.5,
+        "atk": 1.1
+      },
+      "drawback": {
+        "def": -2
+      },
+      "text": "The boar's head wedge. Cavalry with cavalry behind it: charge +0.5, +10% attack. Drawback: −2 defense at the exposed tip."
+    },
+    "tercio": {
+      "name": "Tercio",
+      "kind": "formation",
+      "requires": {
+        "role": [
+          "archers",
+          "rangers"
+        ]
+      },
+      "checks": [
+        {
+          "with": {
+            "weaponClass": [
+              "spear"
+            ]
+          },
+          "where": "front",
+          "min": 1
+        }
+      ],
+      "effect": {
+        "atk": 1.15
+      },
+      "drawback": {
+        "init": -1
+      },
+      "text": "Pike and shot. Archers with a spear company directly in front: +15% attack. Drawback: −1 initiative."
+    },
+    "quincunx": {
+      "name": "Quincunx",
+      "kind": "formation",
+      "requires": {
+        "role": [
+          "infantry",
+          "sentinels"
+        ]
+      },
+      "checks": [
+        {
+          "where": "beside",
+          "max": 0
+        },
+        {
+          "where": "behind",
+          "min": 1
+        }
+      ],
+      "effect": {
+        "init": 1,
+        "atk": 1.1
+      },
+      "drawback": {
+        "def": -1
+      },
+      "text": "Roman checkerboard. Infantry with no ally beside it but support behind: +1 initiative, +10% attack. Drawback: −1 defense."
+    },
+    "enthrall": {
+      "name": "Enthrall",
+      "kind": "aura",
+      "radius": 1,
+      "affects": "enemies",
+      "effect": {
+        "init": -2,
+        "atk": 0.95
+      },
+      "text": "Enemies next to this company act 2 initiative later and deal 5% less damage."
+    },
+    "molten_core": {
+      "name": "Molten core",
+      "kind": "thorns",
+      "share": 0.25,
+      "text": "Melee attackers are burned for 25% of the damage they deal to this company."
+    },
+    "cleave": {
+      "name": "Cleave",
+      "kind": "aoe",
+      "radius": 1,
+      "splash": 0.25,
+      "friendlyFire": false,
+      "text": "Each swing also hits enemies next to the target for 25%."
+    },
+    "bomb_blast": {
+      "name": "Sulphur blast",
+      "kind": "aoe",
+      "radius": 1,
+      "splash": 0.6,
+      "friendlyFire": true,
+      "text": "Hits everything next to the target for 60%, your own companies included."
+    },
+    "axe_flurry": {
+      "name": "Axe flurry",
+      "kind": "multi",
+      "attacks": 2,
+      "extraScale": 0.6,
+      "text": "Throws a second axe each turn at 60%."
+    },
+    "tower_block": {
+      "name": "Tower block",
+      "kind": "guard",
+      "vs": "ranged",
+      "mult": 0.5,
+      "requires": {
+        "offhand": [
+          "tower_shield"
+        ]
+      },
+      "text": "Ranged hits against this company deal half damage."
+    },
+    "hammer_anvil": {
+      "name": "Hammer and anvil",
+      "kind": "formation",
+      "requires": {
+        "role": [
+          "cavalry"
+        ]
+      },
+      "checks": [
+        {
+          "with": {
+            "role": [
+              "infantry",
+              "sentinels"
+            ]
+          },
+          "where": "adjacent",
+          "min": 1
+        }
+      ],
+      "effect": {
+        "atk": 1.15
+      },
+      "drawback": {
+        "init": -1
+      },
+      "text": "Cavalry fighting next to an infantry company (the anvil): +15% attack. Drawback: −1 initiative (it waits for the anvil)."
+    },
+    "hollow_square": {
+      "name": "Hollow square",
+      "kind": "formation",
+      "requires": {
+        "role": [
+          "archers",
+          "rangers",
+          "mages"
+        ]
+      },
+      "checks": [
+        {
+          "with": {
+            "role": [
+              "infantry",
+              "sentinels"
+            ]
+          },
+          "where": "adjacent",
+          "min": 3
+        }
+      ],
+      "effect": {
+        "meleeTaken": 0.6,
+        "def": 1
+      },
+      "drawback": {
+        "atk": 0.9
+      },
+      "text": "Archers, Rangers or Mages ringed by 3+ infantry: melee hits 40% weaker, +1 defense. Drawback: −10% attack (cramped)."
+    },
+    "orbis": {
+      "name": "Orbis",
+      "kind": "formation",
+      "checks": [
+        {
+          "where": "adjacent",
+          "min": 4
+        }
+      ],
+      "effect": {
+        "def": 2,
+        "meleeTaken": 0.85
+      },
+      "drawback": {
+        "atk": 0.85,
+        "init": -1
+      },
+      "text": "The Roman ring: any company with 4+ allies around it: +2 defense, melee hits 15% weaker. Drawback: −15% attack, −1 initiative."
+    },
+    "oblique": {
+      "name": "Oblique order",
+      "kind": "formation",
+      "requires": {
+        "role": [
+          "archers",
+          "rangers"
+        ]
+      },
+      "checks": [
+        {
+          "where": "beside",
+          "min": 1
+        },
+        {
+          "where": "front",
+          "max": 0
+        }
+      ],
+      "effect": {
+        "init": 2,
+        "atk": 1.05
+      },
+      "drawback": {
+        "def": -1
+      },
+      "text": "Rangers or Archers with a comrade beside them and nobody in front: +2 initiative, +5% attack. Drawback: −1 defense."
+    },
+    "concord": {
+      "name": "Arcane concord",
+      "kind": "formation",
+      "requires": {
+        "role": [
+          "mages"
+        ]
+      },
+      "checks": [
+        {
+          "with": {
+            "role": [
+              "mages"
+            ]
+          },
+          "where": "adjacent",
+          "min": 1
+        }
+      ],
+      "effect": {
+        "atk": 1.2
+      },
+      "drawback": {
+        "rangedTaken": 1.2
+      },
+      "text": "Mages casting next to another Mage: +20% attack. Drawback: ranged hits 20% stronger (a tempting cluster)."
+    },
+    "hit_and_run": {
+      "name": "Hit and run",
+      "kind": "hitrun",
+      "requires": {
+        "race": [
+          "goblins"
+        ],
+        "role": [
+          "cavalry"
+        ]
+      },
+      "text": "Goblin wolf riders: after attacking, they fall back one hex, away from the enemy. (Goblin Union third unit type.)"
+    },
+    "parthian_shot": {
+      "name": "Parthian shot",
+      "kind": "kite",
+      "text": "Horn bow: a company that shoots without moving that turn falls back afterwards, up to its move, staying within range of the enemy."
+    },
+    "blood_magic": {
+      "name": "Blood magic",
+      "kind": "drain",
+      "share": 0.33,
+      "requires": {
+        "race": [
+          "vampires"
+        ],
+        "role": [
+          "mages"
+        ]
+      },
+      "text": "Vampire mages: their spells heal them for a third of the damage dealt. (Vampire Board third unit type.)"
+    },
+    "shadowstep": {
+      "name": "Shadowstep",
+      "kind": "blink",
+      "uses": 1,
+      "requires": {
+        "race": [
+          "darkelves"
+        ],
+        "role": [
+          "infantry"
+        ]
+      },
+      "text": "Dark elf infantry: once a battle, with no enemy next to them, they appear beside an enemy, shooters and mages first, and strike. (Dark Elf Directorate third unit type.)"
+    },
+    "beguile": {
+      "name": "Beguile",
+      "kind": "charm",
+      "requires": {
+        "race": [
+          "succubi"
+        ],
+        "role": [
+          "cavalry"
+        ]
+      },
+      "text": "Succubus cavalry: a hit made after riding in charms the target, which loses its next turn. (Succubus Coven third unit type.)"
+    },
+    "siege_shot": {
+      "name": "Siege shot",
+      "kind": "siege",
+      "range": 2,
+      "armorPierce": 0.5,
+      "requires": {
+        "race": [
+          "hellforged"
+        ],
+        "role": [
+          "archers"
+        ],
+        "weaponClass": [
+          "bow"
+        ]
+      },
+      "text": "Hellforged archers with a bow: +2 range and their shots ignore half the target's armor, but they cannot move and shoot in the same turn. (Imp Foundry third unit type.)"
+    }
+  },
+  "research": {
+    "shield_wall_drill": {
+      "name": "Shield wall drill",
+      "text": "Formation: Shield wall for Infantry and Sentinels with shields or bucklers.",
+      "grants": [
+        {
+          "ability": "shield_wall",
+          "to": {
+            "role": [
+              "infantry",
+              "sentinels"
+            ]
+          }
+        }
+      ]
+    },
+    "night_terror": {
+      "name": "Night terror",
+      "text": "Vampire Board ability: Vampires gain Dread.",
+      "grants": [
+        {
+          "ability": "dread",
+          "to": {
+            "race": [
+              "vampires"
+            ]
+          }
+        }
+      ]
+    },
+    "volley_fire": {
+      "name": "Volley fire",
+      "text": "Longbows gain Volley (enemy doctrine).",
+      "grants": [
+        {
+          "ability": "volley",
+          "to": {
+            "weapon": [
+              "longbow"
+            ]
+          }
+        }
+      ]
+    },
+    "war_drums": {
+      "name": "War drums",
+      "text": "Goblin Union ability: Goblins gain War drums.",
+      "grants": [
+        {
+          "ability": "war_drums",
+          "to": {
+            "race": [
+              "goblins"
+            ]
+          }
+        }
+      ]
+    },
+    "line_doctrine": {
+      "name": "Line doctrine",
+      "text": "Battle doctrine: Infantry and Sentinels +2 defense.",
+      "doctrine": {
+        "id": "line",
+        "roles": [
+          "infantry",
+          "sentinels"
+        ],
+        "effect": {
+          "def": 2
+        }
+      },
+      "grants": []
+    },
+    "bulwark_doctrine": {
+      "name": "Bulwark doctrine",
+      "text": "Battle doctrine: Archers, Rangers and Mages +10% attack.",
+      "doctrine": {
+        "id": "bulwark",
+        "roles": [
+          "archers",
+          "rangers",
+          "mages"
+        ],
+        "effect": {
+          "atk": 1.1
+        }
+      },
+      "grants": []
+    },
+    "wedge_doctrine": {
+      "name": "Wedge doctrine",
+      "text": "Battle doctrine: Cavalry charge +0.5.",
+      "doctrine": {
+        "id": "wedge",
+        "roles": [
+          "cavalry"
+        ],
+        "effect": {
+          "charge": 0.5
+        }
+      },
+      "grants": []
+    },
+    "skirmish_doctrine": {
+      "name": "Skirmish doctrine",
+      "text": "Battle doctrine: every company +1 initiative.",
+      "doctrine": {
+        "id": "skirmish",
+        "effect": {
+          "init": 1
+        }
+      },
+      "grants": []
+    },
+    "phalanx_drill": {
+      "name": "Phalanx drill",
+      "text": "Formation: Phalanx for spear Infantry and Sentinels.",
+      "grants": [
+        {
+          "ability": "phalanx",
+          "to": {
+            "role": [
+              "infantry",
+              "sentinels"
+            ]
+          }
+        }
+      ]
+    },
+    "loose_order": {
+      "name": "Skirmish screen drill",
+      "text": "Formation: Skirmish screen for Archers and Rangers.",
+      "grants": [
+        {
+          "ability": "loose_order",
+          "to": {
+            "role": [
+              "archers",
+              "rangers"
+            ]
+          }
+        }
+      ]
+    },
+    "testudo_drill": {
+      "name": "Testudo drill",
+      "text": "Formation: Testudo for shield Infantry and Sentinels.",
+      "grants": [
+        {
+          "ability": "testudo",
+          "to": {
+            "role": [
+              "infantry",
+              "sentinels"
+            ]
+          }
+        }
+      ]
+    },
+    "schiltron_drill": {
+      "name": "Schiltron drill",
+      "text": "Formation: Schiltron for any spear company.",
+      "grants": [
+        {
+          "ability": "schiltron",
+          "to": {
+            "role": [
+              "infantry",
+              "sentinels",
+              "cavalry"
+            ]
+          }
+        }
+      ]
+    },
+    "cuneus_drill": {
+      "name": "Cuneus drill",
+      "text": "Formation: Cuneus (wedge) for Cavalry.",
+      "grants": [
+        {
+          "ability": "cuneus",
+          "to": {
+            "role": [
+              "cavalry"
+            ]
+          }
+        }
+      ]
+    },
+    "tercio_drill": {
+      "name": "Tercio drill",
+      "text": "Formation: Tercio (pike and shot) for Archers and Rangers.",
+      "grants": [
+        {
+          "ability": "tercio",
+          "to": {
+            "role": [
+              "archers",
+              "rangers"
+            ]
+          }
+        }
+      ]
+    },
+    "quincunx_drill": {
+      "name": "Quincunx drill",
+      "text": "Formation: Quincunx for Infantry and Sentinels.",
+      "grants": [
+        {
+          "ability": "quincunx",
+          "to": {
+            "role": [
+              "infantry",
+              "sentinels"
+            ]
+          }
+        }
+      ]
+    },
+    "shadow_volley": {
+      "name": "Shadow volley",
+      "text": "Dark Elf Directorate ability: Dark Elves with bows gain Volley.",
+      "grants": [
+        {
+          "ability": "volley",
+          "to": {
+            "race": [
+              "darkelves"
+            ]
+          }
+        }
+      ]
+    },
+    "enthrall_rite": {
+      "name": "Rite of enthralment",
+      "text": "Succubus Coven ability: Succubi gain Enthrall.",
+      "grants": [
+        {
+          "ability": "enthrall",
+          "to": {
+            "race": [
+              "succubi"
+            ]
+          }
+        }
+      ]
+    },
+    "molten_core": {
+      "name": "Molten core",
+      "text": "Imp Foundry ability: Hellforged gain Molten core.",
+      "grants": [
+        {
+          "ability": "molten_core",
+          "to": {
+            "race": [
+              "hellforged"
+            ]
+          }
+        }
+      ]
+    },
+    "arcane_doctrine": {
+      "name": "Arcane doctrine",
+      "text": "Battle doctrine: Mages +20% attack.",
+      "doctrine": {
+        "id": "arcane",
+        "roles": [
+          "mages"
+        ],
+        "effect": {
+          "atk": 1.2
+        }
+      },
+      "grants": []
+    },
+    "shock_doctrine": {
+      "name": "Shock doctrine",
+      "text": "Battle doctrine: every company +10% attack, −1 defense.",
+      "doctrine": {
+        "id": "shock",
+        "effect": {
+          "atk": 1.1,
+          "def": -1
+        }
+      },
+      "grants": []
+    },
+    "attrition_doctrine": {
+      "name": "Attrition doctrine",
+      "text": "Battle doctrine: every company +1 defense, −1 initiative.",
+      "doctrine": {
+        "id": "attrition",
+        "effect": {
+          "def": 1,
+          "init": -1
+        }
+      },
+      "grants": []
+    },
+    "longshot_doctrine": {
+      "name": "Longshot doctrine",
+      "text": "Battle doctrine: Archers and Rangers +1 range, −10% attack.",
+      "doctrine": {
+        "id": "longshot",
+        "roles": [
+          "archers",
+          "rangers"
+        ],
+        "effect": {
+          "range": 1,
+          "atk": 0.9
+        }
+      },
+      "grants": []
+    },
+    "hammer_drill": {
+      "name": "Hammer and anvil drill",
+      "text": "Formation: Hammer and anvil for Cavalry.",
+      "grants": [
+        {
+          "ability": "hammer_anvil",
+          "to": {
+            "role": [
+              "cavalry"
+            ]
+          }
+        }
+      ]
+    },
+    "square_drill": {
+      "name": "Hollow square drill",
+      "text": "Formation: Hollow square for Archers, Rangers and Mages.",
+      "grants": [
+        {
+          "ability": "hollow_square",
+          "to": {
+            "role": [
+              "archers",
+              "rangers",
+              "mages"
+            ]
+          }
+        }
+      ]
+    },
+    "orbis_drill": {
+      "name": "Orbis drill",
+      "text": "Formation: Orbis for every company.",
+      "grants": [
+        {
+          "ability": "orbis",
+          "to": {}
+        }
+      ]
+    },
+    "oblique_drill": {
+      "name": "Oblique order drill",
+      "text": "Formation: Oblique order for Rangers and Archers.",
+      "grants": [
+        {
+          "ability": "oblique",
+          "to": {
+            "role": [
+              "archers",
+              "rangers"
+            ]
+          }
+        }
+      ]
+    },
+    "concord_drill": {
+      "name": "Arcane concord drill",
+      "text": "Formation: Arcane concord for Mages.",
+      "grants": [
+        {
+          "ability": "concord",
+          "to": {
+            "role": [
+              "mages"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "offhands": {
+    "shield": {
+      "name": "Shield",
+      "def": 3,
+      "init": -1,
+      "cost": 3,
+      "abilities": [
+        "shield_block"
+      ],
+      "text": "+3 defense; arrows and thrown weapons deal 30% less."
+    },
+    "buckler": {
+      "name": "Buckler",
+      "def": 1,
+      "init": 0,
+      "cost": 1,
+      "text": "+1 defense, no slowdown."
+    },
+    "second_knife": {
+      "name": "Second knife",
+      "atk": 0,
+      "init": 0,
+      "cost": 2,
+      "abilities": [
+        "offhand_strike"
+      ],
+      "text": "A second attack each turn at half damage."
+    },
+    "ward_talisman": {
+      "name": "Ward talisman",
+      "init": 0,
+      "cost": 3,
+      "text": "+6 Will: much better resistance to enemy magic.",
+      "will": 6
+    },
+    "tower_shield": {
+      "name": "Tower shield",
+      "def": 5,
+      "init": -2,
+      "atk": -1,
+      "cost": 7,
+      "abilities": [
+        "tower_block"
+      ]
+    },
+    "spiked_buckler": {
+      "name": "Spiked buckler",
+      "def": 1,
+      "atk": 2,
+      "init": 0,
+      "cost": 2
+    }
+  },
+  "formations": {
+    "line": {
+      "name": "Line",
+      "text": "One long front. Infantry in the middle, cavalry on the wings, archers just behind.",
+      "slots": {
+        "infantry": [
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            0
+          ]
+        ],
+        "archers": [
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            1
+          ]
+        ],
+        "cavalry": [
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            1
+          ]
+        ],
+        "rangers": [
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            1
+          ]
+        ],
+        "mages": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ],
+        "sentinels": [
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            0
+          ]
+        ]
+      }
+    },
+    "bulwark": {
+      "name": "Bulwark",
+      "text": "Infantry wall in front, archers protected at the back, cavalry in reserve on the flanks.",
+      "slots": {
+        "infantry": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            0
+          ]
+        ],
+        "archers": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ],
+        "cavalry": [
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ],
+        "rangers": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ],
+        "mages": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ],
+        "sentinels": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            0
+          ]
+        ]
+      }
+    },
+    "wedge": {
+      "name": "Wedge",
+      "text": "Cavalry spearhead in the centre, infantry following, archers at the rear.",
+      "slots": {
+        "cavalry": [
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "infantry": [
+          [
+            1,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "archers": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            2
+          ]
+        ],
+        "rangers": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            2
+          ]
+        ],
+        "mages": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            2
+          ]
+        ],
+        "sentinels": [
+          [
+            1,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      }
+    },
+    "skirmish": {
+      "name": "Skirmish",
+      "text": "Loose order with gaps between companies. Harder to splash, easier to slip through.",
+      "slots": {
+        "infantry": [
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            1
+          ]
+        ],
+        "archers": [
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "cavalry": [
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "rangers": [
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "mages": [
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "sentinels": [
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            1
+          ]
+        ]
+      }
+    }
+  },
+  "factions": {
+    "goblin_union": {
+      "name": "Goblin Union",
+      "division": "Mass Labor Division",
+      "rivals": [
+        "vampire_board",
+        "imp_foundry"
+      ]
+    },
+    "vampire_board": {
+      "name": "Vampire Board",
+      "division": "Executive Division",
+      "rivals": [
+        "goblin_union"
+      ],
+      "buffBonus": 0.05,
+      "perk": "Field commander: battle doctrine bonuses +5% while a Vampire company is in the army."
+    },
+    "dark_elf_directorate": {
+      "name": "Dark Elf Directorate",
+      "division": "Intelligence Division",
+      "rivals": [
+        "succubus_coven"
+      ]
+    },
+    "succubus_coven": {
+      "name": "Succubus Coven",
+      "division": "Personnel Division",
+      "rivals": [
+        "dark_elf_directorate"
+      ]
+    },
+    "imp_foundry": {
+      "name": "Imp Foundry",
+      "division": "Manufacturing Division",
+      "rivals": [
+        "goblin_union"
+      ]
+    }
+  }
+}

@@ -1,11 +1,21 @@
-// Used only if the site is deployed as a Cloudflare Worker with static assets (Workers Builds).
-// Cloudflare Pages ignores this file and uses the dashboard setting: output directory "public".
+// The website and the challenge server, deployed together by Workers Builds on every push to main.
 {
   "name": "acquiresouls-site",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],   // everything else is served straight from public/
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
+  },
+  // No database_id: Cloudflare creates the database on the first deploy and keeps using it. The server makes its own tables.
+  "d1_databases": [{ "binding": "DB", "database_name": "acquiresouls-challenges" }],
+  "triggers": { "crons": ["1 0 * * *"] },   // 00:01 UTC: open the new day's and week's challenges
+  "vars": {
+    "CHALLENGES_OPEN": "",        // "1" opens sign-in, attempts and the boards (with the full game, after the privacy page is up)
+    "STEAM_APP_ID": "",           // set when Steamworks approves the app; its key is the secret STEAM_WEB_API_KEY
+    "ALLOWED_ORIGIN": "https://acquiresouls.com,https://www.acquiresouls.com"
   }
 }

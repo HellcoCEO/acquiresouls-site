@@ -10,6 +10,11 @@ The website for **Souls & Acquisitions**, a Hell Co. management game.
 2. Run `python3 build.py`.
 3. Commit and push to `main`. Cloudflare Pages deploys it in about a minute.
 
+## The challenge server
+- `worker/index.js` serves `/api`; everything else comes straight from `public/`. `worker/server`, `worker/web` and `worker/data` are copies made by `hellco-godot/server/to_site.py`: change them in the game repository.
+- `wrangler.jsonc` holds its settings (`CHALLENGES_OPEN`), database and nightly job. Details: `hellco-godot/server/README.md`.
+- `pages/board.html` and `public/js/board.js`: the board page. The same script fills "This week" on the home page.
+
 ## Cloudflare Pages settings
 - Framework preset: None
 - Build command: (empty)
