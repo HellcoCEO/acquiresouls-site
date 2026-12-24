@@ -702,7 +702,7 @@
       "atk": 2,
       "range": 1,
       "init": 1,
-      "cost": 3,
+      "cost": 4,
       "abilities": [
         "twin_strike"
       ],
@@ -801,7 +801,7 @@
       "atk": 8,
       "range": 1,
       "init": -3,
-      "cost": 11,
+      "cost": 9,
       "hands": 2,
       "abilities": [
         "cleave"
@@ -826,17 +826,16 @@
       "init": 1,
       "brace": true,
       "cost": 3,
-      "hands": 1,
-      "charge": 2.0
+      "hands": 1
     },
     "crossbow": {
       "name": "Crossbow",
       "class": "bow",
       "atk": 8,
       "range": 2,
-      "init": -3,
+      "init": -2,
       "pierce": 0.8,
-      "cost": 8,
+      "cost": 6,
       "hands": 2
     },
     "horn_bow": {
@@ -957,7 +956,7 @@
       "init": 3,
       "move": 0,
       "resist": 0.8,
-      "cost": 3
+      "cost": 2
     },
     "lamellar": {
       "name": "Lamellar",
@@ -985,7 +984,7 @@
       "init": -3,
       "move": -1,
       "resist": 0.5,
-      "cost": 12
+      "cost": 9
     },
     "rune_plate": {
       "name": "Rune plate",
@@ -995,7 +994,7 @@
       "move": 0,
       "resist": 0.65,
       "will": 5,
-      "cost": 12
+      "cost": 7
     }
   },
   "rules": {
@@ -1999,7 +1998,7 @@
       "drawback": {
         "init": -1
       },
-      "text": "Skjaldborg. Shield-bearing infantry with another shield next to it: +3 defense, ranged hits 15% weaker. Drawback: −1 initiative."
+      "text": "Skjaldborg. Shield-bearing Infantry or Sentinels with another shield next to them: +3 defense, ranged hits 15% weaker. Drawback: −1 initiative."
     },
     "dread": {
       "name": "Dread",
@@ -2121,7 +2120,7 @@
       "drawback": {
         "def": -1
       },
-      "text": "Velites in loose order. Archers with no ally next to them: +1 initiative, +10% attack. Drawback: −1 defense."
+      "text": "Velites in loose order. Archers or Rangers with no ally next to them: +1 initiative, +10% attack. Drawback: −1 defense."
     },
     "sentinel_ward": {
       "name": "Ward of iron",
@@ -2199,7 +2198,7 @@
         "atk": 0.8,
         "init": -2
       },
-      "text": "Roman tortoise. Shield infantry with 3+ shields next to it: ranged hits halved, +1 defense. Drawback: −20% attack, −2 initiative."
+      "text": "Roman tortoise. Shield-bearing Infantry or Sentinels with 3+ shields next to them: ranged hits halved, +1 defense. Drawback: −20% attack, −2 initiative."
     },
     "schiltron": {
       "name": "Schiltron",
@@ -2283,7 +2282,7 @@
       "drawback": {
         "init": -1
       },
-      "text": "Pike and shot. Archers with a spear company directly in front: +15% attack. Drawback: −1 initiative."
+      "text": "Pike and shot. Archers or Rangers with a spear company directly in front: +15% attack. Drawback: −1 initiative."
     },
     "quincunx": {
       "name": "Quincunx",
@@ -2311,7 +2310,7 @@
       "drawback": {
         "def": -1
       },
-      "text": "Roman checkerboard. Infantry with no ally beside it but support behind: +1 initiative, +10% attack. Drawback: −1 defense."
+      "text": "Roman checkerboard. Infantry or Sentinels with no ally beside them but support behind: +1 initiative, +10% attack. Drawback: −1 defense."
     },
     "enthrall": {
       "name": "Enthrall",
@@ -2391,7 +2390,7 @@
       "drawback": {
         "init": -1
       },
-      "text": "Cavalry fighting next to an infantry company (the anvil): +15% attack. Drawback: −1 initiative (it waits for the anvil)."
+      "text": "Cavalry fighting next to an Infantry or Sentinel company (the anvil): +15% attack. Drawback: −1 initiative (it waits for the anvil)."
     },
     "hollow_square": {
       "name": "Hollow square",
@@ -2422,7 +2421,7 @@
       "drawback": {
         "atk": 0.9
       },
-      "text": "Archers, Rangers or Mages ringed by 3+ infantry: melee hits 40% weaker, +1 defense. Drawback: −10% attack (cramped)."
+      "text": "Archers, Rangers or Mages ringed by 3+ Infantry or Sentinels: melee hits 40% weaker, +1 defense. Drawback: −10% attack (cramped)."
     },
     "orbis": {
       "name": "Orbis",
@@ -2992,7 +2991,7 @@
     "ward_talisman": {
       "name": "Ward talisman",
       "init": 0,
-      "cost": 3,
+      "cost": 1,
       "text": "+6 Will: much better resistance to enemy magic.",
       "will": 6
     },

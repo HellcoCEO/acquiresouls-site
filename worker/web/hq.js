@@ -598,7 +598,7 @@
   function auditLevelText(data) { const A = data.challenges.audit; return `The audit sets the level by the calendar: Level 2 from fiscal year ${A.levelYears[2]}, Level 3 from year ${A.levelYears[3]}.`; }
   function isAudit(hq) { return !!(hq && hq.challenge && hq.challenge.mode === 'audit'); }
   function auditReview(data, hq, state) {
-    const r = finalReview(data, hq, false), reason = state.boss && state.boss.done ? 'lost' : state.turn >= data.economy.quarterLimit ? 'deadline' : 'resigned';
+    const r = finalReview(data, hq, false), reason = state.boss && state.boss.done ? 'lost' : state.turn > data.economy.quarterLimit ? 'deadline' : 'resigned';
     return { ...r, ending: 'audit', reason, years: hq.promotions || 0, campaigns: (hq.lifetime && hq.lifetime.completed) || 0, escalation: (hq.audit && hq.audit.n) || 0, score: (hq.lifetime && hq.lifetime.commendations) || 0 };
   }
   // ---------- end of campaign: the settlement ----------
@@ -658,7 +658,7 @@
     if (!audit && !state.final && !(state.mods && state.mods.tutorial)) {
       if (won) { hq.warnings = 0; hq.warningLog = []; }
       else {
-        const reason = state.boss && state.boss.done ? 'lost' : state.turn >= data.economy.quarterLimit ? 'deadline' : 'resigned';
+        const reason = state.boss && state.boss.done ? 'lost' : state.turn > data.economy.quarterLimit ? 'deadline' : 'resigned';
         hq.warnings = (hq.warnings || 0) + 1;
         hq.warningLog = [...(hq.warningLog || []), { n: hq.lifetime.completed, reason }].slice(-WR.max);
         warning = { n: hq.warnings, of: WR.max, reason };

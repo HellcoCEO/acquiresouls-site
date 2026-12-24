@@ -455,7 +455,7 @@
       hq: hq ? JSON.parse(JSON.stringify(hq)) : newHq(base),
       version: 4, seed: seed >>> 0, rng: seed >>> 0, turn: 1,
       // 0.100: Budget Freeze (Special Projects) halves the starting Brimstone (mods.startBrimstoneMult).
-      brimstone: Math.round((base.economy.startBrimstone + ((mods && mods.startBrimstoneBonus) || 0)) * ((mods && mods.startBrimstoneMult) || 1)),
+      brimstone: Math.max(0, Math.round((base.economy.startBrimstone + ((mods && mods.startBrimstoneBonus) || 0)) * ((mods && mods.startBrimstoneMult) || 1))),   // 0.103: never below zero
       materials: Object.fromEntries(base.materials.map((m) => [m.id, 0])),
       inventory: { weapons: {}, armors: {}, offhands: {} },
       companies: [], formation: base.economy.defaultFormation, doctrine: null, research: [],
@@ -834,8 +834,10 @@
     Object.entries(mats).forEach(([m, q]) => { const s = q - (state.materials[m] || 0); if (s > 0) short[m] = s; });
     const brimstone = round2(Object.entries(short).reduce((a, [m, b]) => a + smeltCost(data, state, m, b), 0));
     const races = last.companies.map((c) => c.unit).filter((r, i, a) => a.indexOf(r) === i && !raceAllowed(state, r));
+    // 0.103: a third unit type (standing 80) that its division no longer trains cannot be loaded either.
+    const types = last.companies.filter((c) => raceAllowed(state, c.unit) && !supportOf(data, state, c.unit)[c.type]).map((c) => `${index(data).unit[c.unit].single} ${index(data).type[c.type].name}`).filter((x, i, a) => a.indexOf(x) === i);
     const weight = armyWeight(data, last.companies, state);
-    return { ok: true, last, forge, mats, short, brimstone, blocked, races, weight, overCap: weight > weightCap(data, state), ready: !blocked.length && !races.length && !Object.keys(short).length };
+    return { ok: true, last, forge, mats, short, brimstone, blocked, races, types, weight, overCap: weight > weightCap(data, state), ready: !blocked.length && !races.length && !types.length && !Object.keys(short).length };
   }
   function reloadLast(data, state) {
     return loadMuster(data, state, reloadPlan(data, state));
@@ -963,7 +965,11 @@
     const hit = match ? view.filter(match) : [];
     return (hit.length ? hit : view).map((c) => army.indexOf(c)).filter((i) => i >= 0).sort((a, b) => a - b).map((i) => data.recon.companyLabels[i]);
   }
-  const fill = (tpl, value) => tpl.split('{value}').join(value);
+  // 0.103: names that are already plural (twin knives, javelins, throwing axes, shadow leathers) keep their form and lose "a".
+  const isPlural = (n) => /[^s]s$/.test(n);
+  const plural = (n) => (isPlural(n) ? n : n + 's');
+  const suits = (n) => (isPlural(n) ? n : /(plate|mail|armor)$/i.test(n) ? 'suits of ' + n : n + 's');
+  const fill = (tpl, value) => (isPlural(value) ? tpl.split('{value}s').join('{value}').split(' a {value}').join(' {value}') : tpl).split('{value}').join(value);
   // Honest witnesses never use the same words twice in one report, so identical wording stays a sign of coercion.
   function pickFresh(state, templates, used) {
     const fresh = used ? templates.filter((x) => !used.has(x)) : templates;
@@ -1041,7 +1047,7 @@
     const dealt = log.filter((e) => e.attacker === unitId && e.parts && !e.friendly);
     const taken = log.filter((e) => e.target === unitId && e.parts && !e.friendly);
     if (company.weapon && dealt.length) {
-      const w = ix.weapon[company.weapon], cls = w.class, name = w.name.toLowerCase() + 's';
+      const w = ix.weapon[company.weapon], cls = w.class, name = plural(w.name.toLowerCase());
       const share = (f) => dealt.filter(f).length / dealt.length;
       const magic = share((e) => e.parts.magicResist != null);
       const blocked = share((e) => e.parts.guard < 1);
@@ -1051,10 +1057,10 @@
       else if (blocked >= 0.3 && blocked >= resisted) lines.push({ key: 'weapon', good: false, text: `${band(data, blocked)} ${name}: ${T.guardBlocked}.` });
       else if (resisted >= strong && band(data, resisted)) lines.push({ key: 'weapon', good: false, text: `${band(data, resisted)} ${name}: ${T.weaponResisted[cls] || T.weaponResistedGeneric}.` });
       else if (band(data, strong)) lines.push({ key: 'weapon', good: true, text: `${band(data, strong)} ${name}: ${T.weaponStrong[cls] || T.weaponStrongGeneric}.` });
-      else lines.push({ key: 'weapon', good: null, text: `${w.name}s: ordinary wear.` });
+      else lines.push({ key: 'weapon', good: null, text: `${plural(w.name)}: ordinary wear.` });
     }
     if (company.armor && taken.length) {
-      const a = ix.armor[company.armor], at = a.type, name = a.name.toLowerCase() + 's';
+      const a = ix.armor[company.armor], at = a.type, name = suits(a.name.toLowerCase());
       const share = (f) => taken.filter(f).length / taken.length;
       const pierced = share((e) => e.parts.weaponVsArmor > 1.001);
       const held = share((e) => e.parts.weaponVsArmor < 0.999);
@@ -1109,7 +1115,12 @@
     });
     return state;
   }
-  function runOver(data, state) { return !state.boss.done && state.turn > data.economy.quarterLimit; }
+  // 0.103: out of quarters means no more deployments, scouts or quarters at the office. The deadline is missed only if the
+  // final battle never opened: once every region has a victory it can still be fought (winning the last region in
+  // quarter 14 used to close the campaign on the spot).
+  function outOfQuarters(data, state) { return !state.boss.done && state.turn > data.economy.quarterLimit; }
+  function runOver(data, state) { return outOfQuarters(data, state) && !bossUnlocked(state); }
+  const lateMsg = (state) => (bossUnlocked(state) ? 'The fiscal year is over. Only the final battle is left.' : 'The campaign deadline has passed.');
   function quartersLeft(data, state) { return Math.max(0, data.economy.quarterLimit - state.turn + 1); }
   function outcomeFor(data, id) { return index(data).outcome[id]; }
   // Bat-Wing Scout Roost (level 1): after a total loss, the bats report roughly how hurt each enemy company is.
@@ -1196,7 +1207,7 @@
   // For a manager who spent everything and cannot afford the next deployment.
   function standBy(data, state) {
     if (state.closed) return { ok: false, msg: 'This campaign is over. Start a new one.' };
-    if (runOver(data, state)) return { ok: false, msg: 'The campaign deadline has passed.' };
+    if (outOfQuarters(data, state)) return { ok: false, msg: lateMsg(state) };
     const turn = state.turn, bonus = data.economy.standByBonus || 0;
     const income = nextTurn(data, state);
     state.brimstone = round2(state.brimstone + bonus);
@@ -1218,7 +1229,7 @@
     const max = MOD(state, 'maxCompanies', 0);
     if (max && companies.length > max) return `Headcount Freeze: at most ${max} companies may march.`;
     const ban = (MOD(state, 'bannedTypes', []) || []).find(([race, type]) => companies.some((c) => c.unit === race && c.type === type));
-    if (ban) return `Role Restriction: no ${(data.battle.races[ban[0]] || {}).name || ban[0]} ${(index(data).type[ban[1]] || {}).name || ban[1]}.`;
+    if (ban) return `Role Restriction: no ${(index(data).unit[ban[0]] || {}).single || ban[0]} ${(index(data).type[ban[1]] || {}).name || ban[1]}.`;
     if (MOD(state, 'swornRivals', 0)) {
       const fs = [...new Set(companies.map((c) => factionOfRace(data, c.unit)).filter(Boolean))];
       const pair = fs.flatMap((f) => ((data.battle.factions[f] || {}).rivals || []).filter((r) => fs.includes(r)).map((r) => [f, r]))[0];
@@ -1229,7 +1240,7 @@
   function deploy(data, state, regionId, buyIntel) {
     const ix = index(data), region = ix.region[regionId], rs = state.regions[regionId];
     if (rs.control >= 1) return { ok: false, msg: 'This region is already fully conquered.' };
-    if (runOver(data, state)) return { ok: false, msg: 'The campaign deadline has passed.' };
+    if (outOfQuarters(data, state)) return { ok: false, msg: lateMsg(state) };
     if (state.closed) return { ok: false, msg: 'This campaign is over. Start a new one.' };
     const myWeight = armyWeight(data, state.companies, state);
     if (myWeight > weightCap(data, state)) return { ok: false, msg: `Army weight ${myWeight} is over the cap of ${weightCap(data, state)}.` };
@@ -1344,7 +1355,7 @@
       outcome: outcome.id, outcomeName: outcome.name, companiesLost: dead, companies: setup.player.length,
       myWeight, enemyWeight, wins: rs.wins, survivors: witnesses.length,
       feePaid: fee, intelPaid: intelCost, enemyStrengthPct: Math.round((setup.scale.enemy - 1) * 100),
-      salvaged, scavenged, standingChange, perks: Object.keys(perks), coercionBlocked: coercionRoll && !!perks.counterintel, streamGained, controlBefore, controlAfter: rs.control, income, witnesses, recovered, intel,
+      salvaged, scavenged, standingChange, perks: Object.keys(perks), coercionBlocked: coercionRoll && !coerceAll && !!perks.counterintel, streamGained, controlBefore, controlAfter: rs.control, income, witnesses, recovered, intel,
       turns: result.turns, formation: state.formation, formationIntact: setup.formations.player.intact, doctrine: state.doctrine || null,
       damageReport: outcome.id === 'total' && MOD(state, 'totalLossReport', 0) ? damageReport(data, rs.army, result) : null,
       complaints: complaints(data, state, setup, result, MOD(state, 'dyingMessages', 0)),
@@ -1360,7 +1371,7 @@
   function recon(data, state, regionId) {
     const ix = index(data), rs = state.regions[regionId], R = data.recon;
     if (rs.control >= 1) return { ok: false, msg: 'This region is already fully conquered.' };
-    if (runOver(data, state)) return { ok: false, msg: 'The campaign deadline has passed.' };
+    if (outOfQuarters(data, state)) return { ok: false, msg: lateMsg(state) };
     if (state.closed) return { ok: false, msg: 'This campaign is over. Start a new one.' };
     if (MOD(state, 'noRecon', 0)) return { ok: false, msg: 'Travel Freeze: no scouts this campaign. Finance has hidden the horses.' };
     const reconCost = reconPrice(data, state);
@@ -1520,6 +1531,7 @@
     };
   }
   function fightBoss(data, state, d) {
+    if (state.closed) return { ok: false, msg: 'This campaign is over. Start a new one.' };
     if (!bossUnlocked(state)) return { ok: false, msg: 'Hold at least part of every region first.' };
     if (state.boss.done) return { ok: false, msg: 'The final battle is over.' };
     if (!d.weapon || !d.armor) return { ok: false, msg: 'Choose a weapon and an armor for the Devil.' };
@@ -1538,6 +1550,8 @@
     const eSetup = escortSetup(data, state, eSeed);
     const escort = BATTLE().simulate(data.battle, eSetup);
     const escortWon = escort.winner === 'player';
+    // 0.103: the escort's fallen are in the HR file too (companies lost, by race). Contracts still count region battles only.
+    escort.units.forEach((u) => { if (u.side === 'player' && !u.alive) { const L = state.stats.lostByRace || (state.stats.lostByRace = {}); L[u.unit] = (L[u.unit] || 0) + 1; } });
     const dSetup = duelSetup(data, state, d, escortWon, dSeed);
     const duel = BATTLE().simulate(data.battle, dSetup);
     const won = duel.winner === 'player';
@@ -1560,7 +1574,7 @@
 
   const api = {
     prepare, index, campaignData, levelOf, levelPool, campaignLevel, enemyRaces, hostTargetFor, hostScale, newGame, smelt, forge, equip, setUnit, setType, setFormation, moveCompany, companyStats, canAfford, twoHanded,
-    deploy, recon, deployFee, enemyMultiplier, runOver, quartersLeft, battleSetup, escortSetup, duelSetup, bossArmy, armyReady,
+    deploy, recon, deployFee, enemyMultiplier, runOver, outOfQuarters, quartersLeft, battleSetup, escortSetup, duelSetup, bossArmy, armyReady,
     bossUnlocked, fightBoss, valueName, outcomeFor, inspect,
     hostClue, lastMuster, devOptimize, devApply, devilCanWin, devilType, devilTypes, devilTypeOf, championScale, reloadPlan, reloadLast, musterPlan, loadMuster, saveTemplate, deleteTemplate, pasteCompany, addCopy, templatePlan, loadTemplate, devilRace, itemAllowed, raceAllowed, formationAllowed, intelPrice, reconPrice, devilForgePrice, bailout, contractProgress, contractCheckDeploy, finishContract, battleScore, championStatement,
     matPrice, smeltCost, supplyRates, valueOf, standBy, makeEnemyArmy, placeArmy, doctrinesAvailable, setDoctrine, supportOf, damageReport, complaints, migrate, winsToConquer, newHq, endCampaign, factionView, factionOfRace, unlockedRaces, activePerks, tierOf, grievanceOf, companyWeight, armyWeight, weightCap, addCompany, removeCompany, enemyWeightView, effectiveEnemyWeight, efficiencyBonus, efficiency, breakWeightLimit,

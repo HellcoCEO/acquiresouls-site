@@ -86,7 +86,7 @@
         const race = races[Math.floor(r() * races.length)], types = Object.keys((data.units.find((u) => u.id === race) || {}).support || { infantry: 1, archers: 1, cavalry: 1 });
         const type = types[Math.floor(r() * types.length)];
         rule.ban = [race, type];
-        rule.text = def.text.replace('{race}', RACE_NAME(data, race)).replace('{type}', ((data.unitTypes || []).find((t) => t.id === type) || {}).name || type);
+        rule.text = def.text.replace('{race}', (data.units.find((u) => u.id === race) || {}).single || RACE_NAME(data, race)).replace('{type}', ((data.unitTypes || []).find((t) => t.id === type) || {}).name || type);
       }
       out.push(rule);
     }

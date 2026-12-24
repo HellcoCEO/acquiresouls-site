@@ -258,7 +258,7 @@ export async function handle(req, env, base) {
     const am = /^\/archive\/(skirmish|project|audit)$/.exec(path);
     if (am && req.method === 'GET') return send(await archive(env, am[1], now, int(url.searchParams.get('before'), 0, 9e15, 9e15), int(url.searchParams.get('limit'), 1, 50, 20), svg), 200, 'public, max-age=60');
 
-    if (!OPEN(env)) { if (is('GET', '/auth/link')) return page('Not open yet', '<p>The challenge floors open with the full game.</p>', 503); no('The challenge floors open with the full game.', 503); }
+    if (!OPEN(env)) { if (is('GET', '/auth/link')) return page('Not open yet', '<p>The boards open soon after the full game launches.</p>', 503); no('The boards open soon after the full game launches.', 503); }
     if (is('GET', '/auth/link')) return linkPage(url, B);
     if (is('GET', '/auth/steam/login')) return steamLogin(url, B);
     if (is('GET', '/auth/steam/callback')) return await steamCallback(env, url, B);

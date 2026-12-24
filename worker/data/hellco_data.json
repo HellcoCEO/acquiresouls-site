@@ -155,7 +155,9 @@
       "weaponFit": {
         "sword": 1.0,
         "spear": 0.9,
-        "bow": 0.6
+        "bow": 0.6,
+        "thrown": 0.8,
+        "staff": 0.6
       }
     },
     {
@@ -172,7 +174,9 @@
       "weaponFit": {
         "bow": 1.0,
         "sword": 0.5,
-        "spear": 0.5
+        "spear": 0.5,
+        "thrown": 1.0,
+        "staff": 0.9
       }
     },
     {
@@ -192,7 +196,9 @@
       "weaponFit": {
         "spear": 1.0,
         "sword": 0.9,
-        "bow": 0.6
+        "bow": 0.6,
+        "thrown": 0.5,
+        "staff": 0.4
       }
     },
     {
@@ -279,14 +285,14 @@
       "single": "Vampire",
       "side": "player",
       "support": {
-        "infantry": 1.2,
+        "infantry": 1.1,
         "cavalry": 1.1
       },
       "prefersWeaponClasses": [
         "sword"
       ],
       "cannotWear": [
-        "plate"
+        "leather"
       ],
       "report": {
         "mistake": 0.08,
@@ -298,7 +304,7 @@
         "Count Velmire",
         "Lady Ashgrave",
         "Baron Sallow",
-        "Countess Nocte",
+        "Countess Morrow",
         "Viscount Rue",
         "Dame Corvina",
         "Lord Pallid",
@@ -317,7 +323,8 @@
         "archers": 1.1
       },
       "prefersWeaponClasses": [
-        "bow"
+        "bow",
+        "thrown"
       ],
       "cannotWear": [
         "plate"
@@ -385,7 +392,9 @@
       "prefersWeaponClasses": [
         "spear"
       ],
-      "cannotWear": [],
+      "cannotWear": [
+        "leather"
+      ],
       "report": {
         "mistake": 0.15,
         "lie": 0.0,
@@ -448,7 +457,9 @@
       "prefersWeaponClasses": [
         "spear"
       ],
-      "cannotWear": []
+      "cannotWear": [
+        "leather"
+      ]
     },
     {
       "id": "lizardmen",
@@ -458,7 +469,8 @@
       "support": {
         "archers": 0.85,
         "cavalry": 1.1,
-        "mages": 0.95
+        "mages": 0.95,
+        "rangers": 1.0
       },
       "prefersWeaponClasses": [
         "spear",
@@ -2169,7 +2181,7 @@
           "Got close to one. {value}. Ugly thing.",
           "Grabbed one by the {value}. Bad idea.",
           "Bit one. Tasted like {value}.",
-          "Saw a {value} up close. Too close."
+          "Saw {value} up close. Too close."
         ],
         "composition": [
           "Mostly {value}. I think.",
@@ -2253,7 +2265,7 @@
         "armorItem": [
           "I unhorsed a giant in {value}!",
           "Their champion's men wore {value}. Useless against me.",
-          "I split a {value} in two!"
+          "I split their {value} in two!"
         ],
         "composition": [
           "A sea of {value}! We were outnumbered fifty to one!",
@@ -2294,7 +2306,7 @@
       "race": [
         "The Champion? {value}, I'm sure of it.",
         "Their leader was one of the {value}.",
-        "The one in charge looked {value} to me."
+        "The one in charge looked like one of the {value} to me."
       ],
       "type": [
         "The shining one was {value} the whole time.",
@@ -2431,7 +2443,7 @@
         "hide": 2
       },
       "twin_knives": {
-        "metal": 3
+        "metal": 4
       },
       "hex_staff": {
         "wood": 3,
@@ -2454,8 +2466,8 @@
         "hide": 1
       },
       "greatsword": {
-        "metal": 3,
-        "runestone": 2
+        "metal": 5,
+        "runestone": 1
       },
       "halberd": {
         "wood": 2,
@@ -2467,8 +2479,8 @@
         "metal": 1
       },
       "crossbow": {
-        "wood": 2,
-        "metal": 2,
+        "wood": 1,
+        "metal": 1,
         "runestone": 1
       },
       "horn_bow": {
@@ -2512,7 +2524,7 @@
         "hide": 3
       },
       "shadow_leathers": {
-        "hide": 3
+        "hide": 2
       },
       "lamellar": {
         "metal": 4
@@ -2522,13 +2534,13 @@
         "hide": 1
       },
       "gothic_plate": {
-        "metal": 4,
-        "runestone": 2
+        "metal": 5,
+        "runestone": 1
       },
       "rune_plate": {
-        "metal": 3,
+        "metal": 2,
         "hide": 1,
-        "runestone": 2
+        "runestone": 1
       }
     },
     "offhands": {
@@ -2543,7 +2555,7 @@
         "metal": 1
       },
       "ward_talisman": {
-        "hide": 2
+        "hide": 1
       },
       "tower_shield": {
         "wood": 2,
@@ -2575,15 +2587,15 @@
     "shield": "+3 def, blocks arrows.",
     "buckler": "+1 def, light.",
     "second_knife": "Extra half-strength attack.",
-    "ward_talisman": "+4 Will vs magic.",
+    "ward_talisman": "+6 Will against magic.",
     "fire_staff": "Magic. Fireball also burns your own companies next to the target. Two-handed.",
     "frost_staff": "Magic. Each hit roots the target for its next turn; a Champion shakes it off every other turn. Two-handed.",
     "storm_staff": "Magic. Lightning arcs to 1 more enemy. Two-handed.",
     "mending_staff": "Enemy only. Hell Co. does not do healing; it does replacements.",
     "greatsword": "Sword A. Enormous two-handed swings that cleave the neighbours too. Pros: highest melee damage, Cleave. Cons: initiative −3, no off-hand.",
-    "halberd": "Spear A. Axe, hook and spike in one. Pros: hits hard, pierces 30% of plate, braces. Cons: two-handed, slower.",
+    "halberd": "Spear A. Axe, hook and spike in one. Pros: hits hard, gets through 30% of the leather that stops other spears, braces. Cons: two-handed, slower.",
     "hoplite_spear": "Spear B. One-handed spear that still braces. Pros: works with a shield (Shield wall, Phalanx, Testudo at once), +1 initiative. Cons: low damage.",
-    "crossbow": "Bow A. Pros: hits hard and ignores 80% of plate. Cons: range 2, initiative −3.",
+    "crossbow": "Bow A. Pros: hits hard and ignores 80% of the chain that stops other bows. Cons: range 2, initiative −2.",
     "horn_bow": "Bow B. Pros: range 4, +1 initiative, one-handed, Parthian shot (shoots, then falls back if it has not moved). Cons: light arrows.",
     "javelins": "Thrown, baseline. Cheap throwing spears at range 2, one-handed so a shield fits.",
     "sulphur_bomb": "Thrown A. Pros: range 3, splashes 60% around the target. Cons: the splash hits your own companies too, initiative −1.",
@@ -3827,7 +3839,7 @@
         "needs": [
           "spear_1"
         ],
-        "text": "Spear A: Halberd (hits hard, pierces plate, slow).",
+        "text": "Spear A: Halberd (hits hard, partly pierces leather, slow).",
         "grants": {
           "items": [
             "halberd"
@@ -4168,7 +4180,7 @@
         "host": "war_college",
         "tier": 1,
         "cost": 250,
-        "text": "Shield infantry beside another shield: +3 def, ranged −15%; −1 initiative.",
+        "text": "Shield Infantry or Sentinels beside another shield: +3 def, ranged −15%; −1 initiative.",
         "grants": {
           "battle": [
             "shield_wall_drill"
@@ -4198,7 +4210,7 @@
         "branch": "Infantry formations",
         "tier": 2,
         "cost": 400,
-        "text": "Shield infantry with 3+ shields around: ranged hits halved, +1 def; −20% attack, −2 initiative.",
+        "text": "Shield Infantry or Sentinels with 3+ shields around: ranged hits halved, +1 def; −20% attack, −2 initiative.",
         "grants": {
           "battle": [
             "testudo_drill"
@@ -4228,7 +4240,7 @@
         "branch": "Infantry formations",
         "tier": 2,
         "cost": 450,
-        "text": "Infantry with nobody beside but support behind: +1 initiative, +10% attack; −1 def.",
+        "text": "Infantry or Sentinels with nobody beside but support behind: +1 initiative, +10% attack; −1 def.",
         "grants": {
           "battle": [
             "quincunx_drill"
@@ -4243,7 +4255,7 @@
         "host": "war_college",
         "tier": 1,
         "cost": 250,
-        "text": "Archers with no ally next to them: +1 initiative, +10% attack; −1 def.",
+        "text": "Archers or Rangers with no ally next to them: +1 initiative, +10% attack; −1 def.",
         "grants": {
           "battle": [
             "loose_order"
@@ -4273,7 +4285,7 @@
         "branch": "Mounted and ranged formations",
         "tier": 2,
         "cost": 400,
-        "text": "Archers with a spear company directly in front: +15% attack; −1 initiative.",
+        "text": "Archers or Rangers with a spear company directly in front: +15% attack; −1 initiative.",
         "grants": {
           "battle": [
             "tercio_drill"
@@ -4289,7 +4301,7 @@
         "tier": 1,
         "cost": 300,
         "needs": [],
-        "text": "Cavalry next to infantry: +15% attack; −1 initiative.",
+        "text": "Cavalry next to Infantry or Sentinels: +15% attack; −1 initiative.",
         "grants": {
           "battle": [
             "hammer_drill"
@@ -4305,7 +4317,7 @@
         "tier": 1,
         "cost": 300,
         "needs": [],
-        "text": "Archers, Rangers or Mages ringed by 3+ infantry: melee −40%, +1 def; −10% attack.",
+        "text": "Archers, Rangers or Mages ringed by 3+ Infantry or Sentinels: melee −40%, +1 def; −10% attack.",
         "grants": {
           "battle": [
             "square_drill"
@@ -4562,7 +4574,7 @@
         "host": "hr",
         "tier": 1,
         "cost": 350,
-        "text": "Ward talisman (+4 Will against magic). The hex staff comes with the Coven.",
+        "text": "Ward talisman (+6 Will against magic). The hex staff comes with the Coven.",
         "grants": {
           "items": [
             "ward_talisman"
@@ -4646,7 +4658,7 @@
         "host": "intelligence",
         "tier": 1,
         "cost": 350,
-        "text": "Bow upgrade: Longbow (range 3, pierces 50% of plate).",
+        "text": "Bow upgrade: Longbow (range 3, pierces 50% of chain).",
         "grants": {
           "items": [
             "longbow"
@@ -4664,7 +4676,7 @@
         "needs": [
           "darkelf_1"
         ],
-        "text": "Bow A: Crossbow (ignores 80% of plate, range 2, slow).",
+        "text": "Bow A: Crossbow (ignores 80% of chain, range 2, slow).",
         "grants": {
           "items": [
             "crossbow"
@@ -4877,7 +4889,7 @@
           "id": "supplier",
           "who": "rivet",
           "title": "The bargain-bin supplier",
-          "text": "A new vendor, Brimstone & Sons (est. last Tuesday), is offering steel at thirty percent off. I have inspected a sample. It bent when I looked at it. Procurement says the savings are 'compelling'. I say the sample is compelling evidence.",
+          "text": "A new vendor, Cinder & Daughters (est. last Tuesday), is offering steel at thirty percent off. I have inspected a sample. It bent when I looked at it. Procurement says the savings are 'compelling'. I say the sample is compelling evidence.",
           "choices": [
             {
               "label": "Sign the contract",
@@ -9368,7 +9380,7 @@
     "regionsMin": 3,
     "regionsMax": 4,
     "hostWeightMult": 1.05,
-    "note": "Each campaign draws 3-4 regions from its level's pool of 8. Enemy armies use the level's weight range; Overtime II adds +5%. The Host (final battle escort) aims at the level's range +5%: every region sends 2 companies, chosen to land as close to that weight as possible."
+    "note": "Each campaign draws 3-4 regions from its level's pool (9 at Level 1, 8 elsewhere). Enemy armies use the level's weight range; Overtime II adds +5%. The Host (final battle escort) aims at the level's range +5%: every region sends 2 companies, chosen to land as close to that weight as possible."
   },
   "lore": {
     "company": "Hell Co.",
@@ -9867,6 +9879,8 @@
   },
   "release": {
     "tester": true,
+    "dev": true,
+    "devNote": "0.103: dev = the Dev view may be opened (Ctrl+Shift+D). Set it to false, with tester, for the release build; the demo never has it.",
     "build": "Test build 1",
     "feedbackUrl": "",
     "feedbackEndpoint": "https://script.google.com/macros/s/AKfycbwajDeQ6Yqcn53PLqjQG6_RXC3KMQxtn4bgStA21wXtN5VfUNIGBuburF9AMSrwspdvcQ/exec",
@@ -9889,8 +9903,8 @@
       "full": [
         "Levels 2 and 3 of the Surface, then the Final Project",
         "All five divisions, with their perks, troops and grudges",
-        "Hell HQ to the top floor: 14 departments and their research",
-        "52 achievements, the Hall of Fame and three endings"
+        "Hell HQ to the top floor: 13 departments and their research",
+        "64 achievements, the Hall of Fame and three endings"
       ],
       "wishlistLabel": "WISHLIST · ACQUIRESOULS.COM",
       "wishlistUrl": "https://acquiresouls.com",
@@ -10531,7 +10545,7 @@
         "buildings": {
           "managers_office": 3,
           "procurement": 2,
-          "armory": 1,
+          "armory": 2,
           "war_college": 2,
           "field_outcomes": 1,
           "finance": 2,

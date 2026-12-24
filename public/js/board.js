@@ -91,7 +91,7 @@
   function sheet(c, live) {
     var box = $('bd-sheet'), foot = $('bd-foot'), id = ++asked;
     function note(h, t) { box.textContent = ''; if (h) box.append(el('h3', 'bd-noteh', h)); box.append(el('p', 'bd-note', t)); foot.textContent = ''; }
-    if (!S.open && live) { note('The board opens with the full game', 'Until then the challenge goes out every Monday, nobody can file, and HR calls that a perfect record.'); return; }
+    if (!S.open && live) { note('The board opens soon after the full game launches', 'Until then the challenge goes out every Monday, nobody can file, and HR calls that a perfect record.'); return; }
     get('/board/' + c.mode + '/' + c.period + '?svg=1&limit=100').then(function (b) {
       if (id !== asked) return;
       if (!b.rows.length) { note(live ? 'Nobody has filed yet' : 'Nobody filed', live ? 'First place is currently unattended.' : 'This one closed without a single result. ' + (c.mode === 'audit' ? '' : 'It was called ' + c.title + '.')); return; }
