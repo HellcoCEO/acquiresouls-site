@@ -10,8 +10,9 @@
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
-  // No database_id: Cloudflare creates the database on the first deploy and keeps using it. The server makes its own tables.
-  "d1_databases": [{ "binding": "DB", "database_name": "acquiresouls-challenges" }],
+  // The boards need a D1 database. Create "acquiresouls-challenges" in the Cloudflare dashboard, put its id here and uncomment.
+  // (Leaving the id out, for Cloudflare to create it on deploy, failed in Workers Builds on 2026-12-24.) The server makes its own tables.
+  // "d1_databases": [{ "binding": "DB", "database_name": "acquiresouls-challenges", "database_id": "" }],
   "triggers": { "crons": ["1 0 * * *"] },   // 00:01 UTC: open the new day's and week's challenges
   "vars": {
     "CHALLENGES_OPEN": "",        // "1" opens sign-in, attempts and the boards (with the full game, after the privacy page is up)
