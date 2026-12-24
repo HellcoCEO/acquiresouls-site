@@ -368,13 +368,6 @@
       : k === 'quarters' ? `${quartersLeft(data, state)} quarters left; promotion needed with ${C.x} to spare` : k === 'noDefeats' ? (st.defeats ? `${st.defeats} battles lost` : 'no defeats so far') : '';
     return { ...C, progress: prog };
   }
-  function bailout(data, state) {
-    if (!MOD(state, 'bailout', 0)) return { ok: false, msg: 'Finance has not approved a bailout line.' };
-    if (state.bailoutUsed) return { ok: false, msg: 'The bailout has already been used this campaign.' };
-    if (state.closed) return { ok: false, msg: 'This campaign is over.' };
-    state.bailoutUsed = true; state.brimstone = round2(state.brimstone + 60);
-    return { ok: true };
-  }
   // Enemy armies are built up to a hidden target weight drawn from the region's range.
   // 0.93: more battle mages as the levels rise. economy.enemyMages.addShare[level] is added to the region's mage share
   // (a share s becomes s + add x (1 - s)); the added casters study the default battle schools, not the region's mending.
@@ -1167,6 +1160,7 @@
       scale: { enemy: enemyMultiplier(data, state, regionId) },
       sideMult: { player: MOD(state, 'playerMult', null) },
       buffBonus: { player: MOD(state, 'formationBuff', 0) },
+      retreat: true,   // 0.104: a beaten army runs for its edge of the map (battle_data rules.retreat); never in the final battle
     };
   }
 
@@ -1361,6 +1355,7 @@
       complaints: complaints(data, state, setup, result, MOD(state, 'dyingMessages', 0)),
       // 0.60: how hard each side was hit, for the report's gauges (a total loss still shows the damage dealt).
       damageDealtPct: Math.round((1 - result.share.enemy) * 100), hpKeptPct: Math.round(result.share.player * 100),
+      retreat: !!result.retreatTurn,
       _setup: setup, _share: result.share,
     };
     state.reports.push(report);
@@ -1526,7 +1521,7 @@
       formations: { player: { id: state.formation, intact: BATTLE().formationIntact(data.battle, player, state.formation, 'player') }, enemy: { id: data.boss.formation, intact: true } },
       doctrines: { player: state.doctrine || null, enemy: data.boss.formation },
       sideMult: { player: MOD(state, 'playerMult', null) },
-      scale: { enemy: (data.economy.bossArmyStrength || 1) * hostScale(data, state) * enemyMultiplier(data, state) * (state.bailoutUsed ? 1.1 : 1) },
+      scale: { enemy: (data.economy.bossArmyStrength || 1) * hostScale(data, state) * enemyMultiplier(data, state) },
       buffBonus: { player: MOD(state, 'formationBuff', 0) },
     };
   }
@@ -1576,7 +1571,7 @@
     prepare, index, campaignData, levelOf, levelPool, campaignLevel, enemyRaces, hostTargetFor, hostScale, newGame, smelt, forge, equip, setUnit, setType, setFormation, moveCompany, companyStats, canAfford, twoHanded,
     deploy, recon, deployFee, enemyMultiplier, runOver, outOfQuarters, quartersLeft, battleSetup, escortSetup, duelSetup, bossArmy, armyReady,
     bossUnlocked, fightBoss, valueName, outcomeFor, inspect,
-    hostClue, lastMuster, devOptimize, devApply, devilCanWin, devilType, devilTypes, devilTypeOf, championScale, reloadPlan, reloadLast, musterPlan, loadMuster, saveTemplate, deleteTemplate, pasteCompany, addCopy, templatePlan, loadTemplate, devilRace, itemAllowed, raceAllowed, formationAllowed, intelPrice, reconPrice, devilForgePrice, bailout, contractProgress, contractCheckDeploy, finishContract, battleScore, championStatement,
+    hostClue, lastMuster, devOptimize, devApply, devilCanWin, devilType, devilTypes, devilTypeOf, championScale, reloadPlan, reloadLast, musterPlan, loadMuster, saveTemplate, deleteTemplate, pasteCompany, addCopy, templatePlan, loadTemplate, devilRace, itemAllowed, raceAllowed, formationAllowed, intelPrice, reconPrice, devilForgePrice, contractProgress, contractCheckDeploy, finishContract, battleScore, championStatement,
     matPrice, smeltCost, supplyRates, valueOf, standBy, makeEnemyArmy, placeArmy, doctrinesAvailable, setDoctrine, supportOf, damageReport, complaints, migrate, winsToConquer, newHq, endCampaign, factionView, factionOfRace, unlockedRaces, activePerks, tierOf, grievanceOf, companyWeight, armyWeight, weightCap, addCompany, removeCompany, enemyWeightView, effectiveEnemyWeight, efficiencyBonus, efficiency, breakWeightLimit,
   };
   api.houseRuleBreach = houseRuleBreach;

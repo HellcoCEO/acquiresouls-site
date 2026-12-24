@@ -734,7 +734,12 @@
       "abilities": [
         "fire_blast"
       ],
-      "targeting": "furthest"
+      "targeting": "furthest",
+      "rangeFalloff": [
+        1,
+        0.85,
+        0.7
+      ]
     },
     "frost_staff": {
       "name": "Frost staff",
@@ -1013,6 +1018,12 @@
       "full": 0.7,
       "victory": 0.4
     },
+    "retreat": {
+      "hp": 0.5,
+      "ratio": 2.5,
+      "enemyMin": 0.2
+    },
+    "retreatNote": "0.104: at the end of a turn the player's army (region battles only) sounds the retreat when it has at most `hp` of its starting HP left and the enemy at least `ratio` times its remaining HP, but not when the enemy is under `enemyMin` of its own starting HP. Companies with no enemy next to them run for their own edge of the map, attack what is still in reach, and survive if they get there.",
     "intToMagicAttack": 1.5,
     "magicDefenseScale": 1.0,
     "magicNote": "Magic attack = (Int x 1.5 + weapon attack) x role fit x race-in-role. Magic ignores armor; it is reduced by the target's Will: x 20 / (20 + target Will).",
@@ -2138,7 +2149,7 @@
       "radius": 1,
       "splash": 0.3,
       "friendlyFire": true,
-      "text": "Burns everything next to the target for 30%, friend and foe alike. The fire staff reaches 3 hexes and aims at the furthest enemy it can reach, away from your own line."
+      "text": "Burns everything next to the target for 30%, friend and foe alike. The fire staff reaches 3 hexes and aims at the furthest enemy it can reach, away from your own line. The fire cools with distance: full damage at 1 hex, 85% at 2, 70% at 3."
     },
     "frostbite": {
       "name": "Frostbite",

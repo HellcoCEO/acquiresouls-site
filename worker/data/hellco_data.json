@@ -2588,7 +2588,7 @@
     "buckler": "+1 def, light.",
     "second_knife": "Extra half-strength attack.",
     "ward_talisman": "+6 Will against magic.",
-    "fire_staff": "Magic. Fireball also burns your own companies next to the target. Two-handed.",
+    "fire_staff": "Magic. The hit cools with distance: 100% at 1 hex, 85% at 2, 70% at 3. Fireball also burns your own companies next to the target. Two-handed.",
     "frost_staff": "Magic. Each hit roots the target for its next turn; a Champion shakes it off every other turn. Two-handed.",
     "storm_staff": "Magic. Lightning arcs to 1 more enemy. Two-handed.",
     "mending_staff": "Enemy only. Hell Co. does not do healing; it does replacements.",
@@ -4607,7 +4607,7 @@
         "needs": [
           "succubus_2"
         ],
-        "text": "Staff A: Fire staff (range 3, 30% splash friend and foe, aims at the furthest enemy).",
+        "text": "Staff A: Fire staff (range 3, 30% splash friend and foe, aims at the furthest enemy, 15% weaker per hex).",
         "grants": {
           "items": [
             "fire_staff"

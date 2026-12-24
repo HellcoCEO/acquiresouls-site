@@ -159,7 +159,7 @@
     // level 5 (data.hq.officeGate). Before, each level needed the same Office level.
     const office = level(hq, 'managers_office'), need = officeNeeded(data, lv + 1);
     if (id !== 'managers_office' && office < need) return { state: 'office', cost, msg: `Needs the Manager’s Office at level ${need} first (now ${office}). No department outranks its manager.` };
-    if (hq.budget < cost) return { state: 'poor', cost, msg: 'Insufficient Budget. Finance has noted your interest.' };
+    if (cost > 0 && hq.budget < cost) return { state: 'poor', cost, msg: 'Insufficient Budget. Finance has noted your interest.' };
     const tl = tutorialLock(data, hq, 'build', id); if (tl) return { state: 'locked', cost, msg: tl };
     return { state: 'ok', cost, free };
   }
@@ -194,7 +194,7 @@
     if (missing) return { state: 'locked', msg: 'Research ' + missing[1].name + ' first.' };
     const free = !!(hq.year && hq.year.freeResearch > 0);
     const cost = free ? 0 : Math.round(r.cost * (allFx(data, hq).researchCostMult || 1));
-    if (hq.budget < cost) return { state: 'poor', cost, msg: 'Insufficient Budget.' };
+    if (cost > 0 && hq.budget < cost) return { state: 'poor', cost, msg: 'Insufficient Budget.' };
     const tl = tutorialLock(data, hq, 'research', id); if (tl) return { state: 'locked', cost, msg: tl };
     return { state: 'ok', cost, free };
   }
@@ -323,7 +323,7 @@
       standingLossMult: af.standingLossMult || 1, commendationMult: af.commendationMult || 1, materialsPerQuarter: fx.materialsPerQuarter || 0,
       reconCostDelta: (fx.reconCostDelta || 0) + (af.reconCostDelta || 0), reconFindings: fx.reconFindings || 0, reconNarrow: fx.reconNarrow || null,
       dyingMessages: Math.max(0, (fx.dyingMessages || 0) + (af.dyingMessages || 0)),
-      intelCostDelta: fx.intelCostDelta || 0, efficiencyMult: fx.efficiencyMult || 1, bailout: fx.bailout || 0,
+      intelCostDelta: fx.intelCostDelta || 0, efficiencyMult: fx.efficiencyMult || 1,
       formationBuff: (fx.formationBuff || 0) + (ex.doctrineBuffExec || 0) + (af.formationBuff || 0), hellforgedWeightMult: fx.hellforgedWeightMult || 1, salvageBonus: fx.salvageBonus || 0,
       mistakeMult: (fx.mistakeMult || 1) * (af.mistakeMult || 1), lieAfterLossMult: fx.lieAfterLossMult || 1, lieMult: fx.lieMult || 1, counterintelAll: fx.counterintelAll || 0,
       championClueStart: fx.championClueStart || 0, hostPreview: fx.hostPreview || 0,
@@ -533,7 +533,7 @@
     const ch = ev.choices[index]; if (!ch) return { ok: false, msg: 'That option is not on the form.' };
     const fx = ch.effects || {}, max = data.standing.max;
     // Immediate effects.
-    if (fx.budgetNow) hq.budget = Math.max(0, hq.budget + fx.budgetNow);
+    if (fx.budgetNow) hq.budget += fx.budgetNow;   // 0.104: a memo can put you in debt; the next settlement pays it back first
     if (fx.stockNow) hq.stock = (hq.stock || 0) + fx.stockNow;
     Object.entries(fx.standingNow || {}).forEach(([f, dlt]) => {
       (f === 'all' ? hq.unlocked : [f]).forEach((x) => { if (hq.unlocked.includes(x)) hq.standing[x] = Math.max(0, Math.min(max, (hq.standing[x] || 0) + dlt)); });

@@ -314,6 +314,8 @@
       // 0.82: staves that counter a situation: weapons.X.vsArmor (by the target's armor type, 'none' unarmored),
       // vsRoles and vsRaces (storm vs metal, frost vs flankers and Lizardmen).
       staffVs: w ? staffVs(data, w, b) : 1,
+      // 0.104: weapons.X.rangeFalloff [1 hex, 2 hexes, …]: the further the target, the weaker the hit (the fire staff). A splash counts from its target.
+      distance: w && w.rangeFalloff ? w.rangeFalloff[Math.max(1, Math.min(w.rangeFalloff.length, opts.dist || 1)) - 1] : 1,
       // Surrounded (0.15): a company with enough enemies next to it hits weaker and takes more.
       surrounded: surroundMod(R, opts.nearA, 'atk'),
       exposed: surroundMod(R, opts.nearB, 'taken'),
@@ -381,7 +383,7 @@
     let turn = 0;
     const frames = [];
     const log = [];
-    const snap = () => units.map((u) => ({ id: u.id, col: u.col, row: u.row, hp: u.hp, alive: u.alive, frozen: !!(u.frozen && u.frozen.until >= turn) }));
+    const snap = () => units.map((u) => ({ id: u.id, col: u.col, row: u.row, hp: u.hp, alive: u.alive, frozen: !!(u.frozen && u.frozen.until >= turn), ...(u.fled ? { fled: true } : {}) }));
     frames.push({ turn: 0, event: null, units: snap() });
 
     const occupied = (col, row, except) => units.some((u) => u.alive && u !== except && u.col === col && u.row === row);
@@ -459,7 +461,7 @@
     function strike(turn, a, b, opts) {
       const auraA = auraMods(units, a, data), auraB = auraMods(units, b, data);
       // No luck (decided 2026-11-04): every hit is exactly its math. rules.luck stays at 0 for tuning only.
-      const parts = hitParts(data, a, b, terrain, { ...opts, auraA, auraB, nearA: enemiesNext(units, a), nearB: enemiesNext(units, b), luck: 1 + (rng() * 2 - 1) * (data.rules.luck || 0) });
+      const parts = hitParts(data, a, b, terrain, { ...opts, dist: hexDistance(a, opts.aim || b), auraA, auraB, nearA: enemiesNext(units, a), nearB: enemiesNext(units, b), luck: 1 + (rng() * 2 - 1) * (data.rules.luck || 0) });
       const dmg = Math.max(1, Math.round(product(parts)));
       const before = b.hp;
       b.hp = Math.max(0, b.hp - dmg);
@@ -499,7 +501,7 @@
       if (!opts.splash && !opts.counter) {
         abilityOf(a, 'aoe').forEach((ao) => {
           units.filter((v) => v.alive && v !== b && v !== a && hexDistance(v, b) <= ao.radius && (ao.friendlyFire || v.side !== a.side))
-            .forEach((v) => { if (a.alive) strike(turn, a, v, { charge: 1, splash: ao.splash, ability: ao.name }); });
+            .forEach((v) => { if (a.alive) strike(turn, a, v, { charge: 1, splash: ao.splash, ability: ao.name, aim: b }); });
         });
         // Chain: the hit arcs to the weakest other enemy standing next to the target.
         // 0.83: abilities.X.armored (storm: plate, chain): the arc only runs from an armored target to an armored one.
@@ -507,7 +509,7 @@
         abilityOf(a, 'chain').forEach((ch) => {
           if (!armoredIn(b, ch.armored)) return;
           const near = units.filter((v) => v.alive && v.side !== a.side && v !== b && hexDistance(v, b) === 1 && armoredIn(v, ch.armored)).sort((p, q) => p.hp - q.hp || (p.id < q.id ? -1 : 1));
-          near.slice(0, ch.jumps || 1).forEach((v) => { if (a.alive) strike(turn, a, v, { charge: 1, splash: ch.scale, chain: true, ability: ch.name }); });
+          near.slice(0, ch.jumps || 1).forEach((v) => { if (a.alive) strike(turn, a, v, { charge: 1, splash: ch.scale, chain: true, ability: ch.name, aim: b }); });
         });
       }
       return ev;
@@ -546,6 +548,55 @@
       return true;
     }
 
+    // 0.104 Retreat (rules.retreat, only when the setup asks for it: region battles, the player's army). At the end of a
+    // turn an army at or under `hp` of its starting HP, facing `ratio` times its remaining HP, sounds the retreat for good,
+    // unless the enemy is nearly finished too (under `enemyMin` of its own starting HP: Sang).
+    // From then on a company with no enemy next to it runs for its own edge of the map, attacks whatever is still in reach,
+    // and is out of the battle, alive, once it gets there. A company in contact cannot leave: it fights on until it falls
+    // or is free. Mirrored in battle.gd.
+    const RT = setup.retreat ? data.rules.retreat : null;
+    const homeRow = Math.max(...board.playerRows);
+    let retreatTurn = 0;
+    const hpOf = (side) => units.reduce((n, u) => n + (u.alive && u.side === side ? u.hp : 0), 0);
+    function flee(u) {
+      const key = (h) => h.col + ',' + h.row;
+      const from = { col: u.col, row: u.row };
+      let steps = 0;
+      if (u.row !== homeRow) {
+        const prev = { [key(from)]: null }, queue = [from];
+        let goal = null, best = from;
+        while (queue.length) {
+          const h = queue.shift();
+          if (h.row === homeRow) { goal = h; break; }
+          if (h.row > best.row) best = h;
+          for (const n of neighbors(board, h.col, h.row)) {
+            if (prev[key(n)] !== undefined || occupied(n.col, n.row, u)) continue;
+            prev[key(n)] = h; queue.push(n);
+          }
+        }
+        const path = [];
+        for (let h = goal || best; h && key(h) !== key(from); h = prev[key(h)]) path.unshift(h);
+        const run = path.slice(0, moveNow(u));
+        if (run.length) { u.col = run[run.length - 1].col; u.row = run[run.length - 1].row; steps = run.length; }
+      }
+      if (steps) { const ev = { turn, kind: 'flee', unit: u.id, from, to: { col: u.col, row: u.row }, steps }; log.push(ev); frames.push({ turn, event: ev, units: snap() }); }
+      // A parting shot: whatever is in reach after the run is attacked as usual (in practice: shooters and mages).
+      const heals = abilityOf(u, 'heal').length > 0, siege = steps > 0 && u.range > 1 && abilityOf(u, 'siege').length > 0;
+      if (!heals && !siege) {
+        const n = attacksPerTurn(u);
+        for (let k = 0; k < n && u.alive && !over(); k++) {
+          const target = foesOf(u).some((f) => hexDistance(u, f) <= u.range) ? pickTarget(u) : null;
+          if (!target || hexDistance(u, target) > u.range) break;
+          const mul = k > 0 ? abilityOf(u, 'multi')[0] : null;
+          strike(turn, u, target, { charge: 1, closeQuarters: u.range > 1 && foesOf(u).some((f) => hexDistance(u, f) === 1), ...(mul ? { ability: mul.name, scale: mul.extraScale || 1 } : {}) });
+        }
+      }
+      if (u.alive && u.row === homeRow && !over()) {
+        u.fled = true; u.alive = false;
+        const ev = { turn, kind: 'escape', unit: u.id }; log.push(ev); frames.push({ turn, event: ev, units: snap() });
+      }
+    }
+
     turn = 0;
     const over = () => !units.some((u) => u.alive && u.side === 'player') || !units.some((u) => u.alive && u.side === 'enemy');
     while (!over() && turn < board.maxTurns) {
@@ -558,6 +609,7 @@
         if (!u.alive || over()) continue;
         // 0.58: a charmed company (Beguile) loses this turn.
         if (u.charmed) { u.charmed = false; logMove(u, { col: u.col, row: u.row }, 0, 'Beguiled'); continue; }
+        if (retreatTurn && u.side === 'player' && !foesOf(u).some((f) => hexDistance(u, f) === 1)) { flee(u); continue; }
         if (tryHeal(u)) continue;
         let target = pickTarget(u);
         if (!target) break;
@@ -646,15 +698,26 @@
           if (steps) logMove(u, from, steps, ps.name);
         }
       }
+      if (RT && !retreatTurn && !over()) {
+        const p = hpOf('player');
+        const e = hpOf('enemy');
+        if (p <= RT.hp * startHp.player && e >= RT.ratio * p && e >= RT.enemyMin * startHp.enemy) {
+          retreatTurn = turn;
+          const ev = { turn, kind: 'retreat' };
+          log.push(ev); frames.push({ turn, event: ev, units: snap() });
+        }
+      }
     }
 
+    units.forEach((u) => { if (u.fled) u.alive = true; });   // they got away: survivors, whoever holds the field
     const left = { player: 0, enemy: 0 };
     units.forEach((u) => (left[u.side] += u.alive ? u.hp : 0));
     const share = { player: left.player / startHp.player, enemy: left.enemy / startHp.enemy };
     const playerAlive = units.some((u) => u.alive && u.side === 'player');
     const enemyAlive = units.some((u) => u.alive && u.side === 'enemy');
     let winner;
-    if (playerAlive && !enemyAlive) winner = 'player';
+    if (retreatTurn && enemyAlive) winner = 'enemy';   // an army that left the field has lost it
+    else if (playerAlive && !enemyAlive) winner = 'player';
     else if (!playerAlive && enemyAlive) winner = 'enemy';
     else winner = share.player >= share.enemy ? 'player' : 'enemy';
     const O = data.rules.outcomes;
@@ -665,7 +728,7 @@
     return {
       winner, outcome, turns: turn, share, startHp, left, doctrines, mix,
       units: units.map((u) => ({ ...u })),
-      byId, log, frames,
+      byId, log, frames, ...(RT ? { retreatTurn } : {}),
     };
   }
 
