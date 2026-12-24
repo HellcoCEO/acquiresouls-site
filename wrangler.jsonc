@@ -10,9 +10,8 @@
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
-  // The boards need a D1 database. Create "acquiresouls-challenges" in the Cloudflare dashboard, put its id here and uncomment.
-  // (Leaving the id out, for Cloudflare to create it on deploy, failed in Workers Builds on 2026-12-24.) The server makes its own tables.
-  // "d1_databases": [{ "binding": "DB", "database_name": "acquiresouls-challenges", "database_id": "" }],
+  // The boards' database (D1). The server makes its own tables on first use.
+  "d1_databases": [{ "binding": "DB", "database_name": "acquiresouls-challenges", "database_id": "2a174c4a-c043-46d4-8d0f-bc2f9e6f0951" }],
   "triggers": { "crons": ["1 0 * * *"] },   // 00:01 UTC: open the new day's and week's challenges
   "vars": {
     "CHALLENGES_OPEN": "",        // "1" opens sign-in, attempts and the boards (with the full game, after the privacy page is up)
