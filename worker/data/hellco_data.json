@@ -9900,7 +9900,7 @@
     },
     "challengeApi": "https://acquiresouls.com/api",
     "boardUrl": "https://acquiresouls.com/board",
-    "challengeNote": "0.100: challengeApi = the challenge server (server/README.md), empty = offline boards on this computer; boardUrl = the full board on acquiresouls.com (hidden while empty)."
+    "challengeNote": "0.102: challengeApi = the challenge server (server/README.md), empty = offline boards on this computer. The boards open when the server says so; boardUrl = the full board on acquiresouls.com (hidden while empty)."
   },
   "achievements": {
     "note": "0.92: achievements. Checked by HQ.achieveCheck / HQ.achieve_check at each event (battle, recon, final battle, settlement, Hell HQ changes, memo, collect resources, break glass, PA story, counters). Unlocked ones are kept per computer (web localStorage hellco-ach-v1, Godot user://achievements.json), across careers. The Steam build also sends them to Steam (GodotSteam, if running). Orientation earns only ORIENTATION_DONE.",
