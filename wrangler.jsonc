@@ -14,7 +14,7 @@
   "d1_databases": [{ "binding": "DB", "database_name": "acquiresouls-challenges", "database_id": "2a174c4a-c043-46d4-8d0f-bc2f9e6f0951" }],
   "triggers": { "crons": ["1 0 * * *"] },   // 00:01 UTC: open the new day's and week's challenges
   "vars": {
-    "CHALLENGES_OPEN": "1", "TEST_LOGIN": "a8413ed583415b0fd401e9f05794400b8de07891041aa719629b366b61509073",        // "1" opens sign-in, attempts and the boards (with the full game, after the privacy page is up)
+    "CHALLENGES_OPEN": "",        // "1" opens sign-in, attempts and the boards (with the full game, after the privacy page is up)
     "STEAM_APP_ID": ""            // set when Steamworks approves the app; its key is the secret STEAM_WEB_API_KEY
   }
 }
