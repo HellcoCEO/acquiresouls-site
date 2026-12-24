@@ -197,7 +197,7 @@ function linkPage(url, base) {
   if (!LINK.test(l)) return page('This link is incomplete', again, 400);
   return page('Sign in to the Board', `<p>Your game shows this code:</p><p class="si-code">${l.slice(0, 6).toUpperCase()}</p><p>If it shows a different one, or you did not start this from the game, close this page.</p>
 <p><a class="btn red" href="${new URL(base).pathname}/auth/steam/login?link=${l}">Continue to Steam</a></p>
-<p class="si-fine">You sign in on Steam’s own page; we never see your password. We keep a scrambled form of your Steam ID, your company and manager names, and your results. Everyone can see the names and the results.</p>`);
+<p class="si-fine">You sign in on Steam’s own page; we never see your password. We keep a scrambled form of your Steam ID, your company and manager names, and your results. Everyone can see the names and the results. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>`);
 }
 const callback = (base, link) => { const u = new URL(base + '/auth/steam/callback'); u.searchParams.set('link', link); return u.href; };
 function steamLogin(url, base) {

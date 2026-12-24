@@ -25,6 +25,8 @@ PAGES = {  # file: (title, description, og image, nav key)
              'img/shots/memo-archive.jpg', 'news'),
     'play': ('Play — Souls & Acquisitions', 'The demo: orientation plus your first fiscal year at Hell Co. Coming soon.',
              'img/shots/corridor.jpg', 'play'),
+    'privacy': ('Privacy — Souls & Acquisitions', 'What we hold about you when you play Souls & Acquisitions, send feedback or sign in for the challenge boards, and how to delete it.',
+                'img/shots/memo-archive.jpg', ''),   # text: pages/privacy.md
     '404': ('Not found — Souls & Acquisitions', 'This page has been misfiled.', 'img/shots/memo-archive.jpg', ''),
 }
 
@@ -87,7 +89,7 @@ def footer():
       </div>
       <div>
         <h2>The site</h2>
-        <ul><li><a href="/#game">The game</a></li><li><a href="/board.html">The board</a></li><li><a href="/gallery.html">Gallery</a></li><li><a href="/media.html">Media</a></li><li><a href="/news.html">News</a> · <a href="/news/feed.xml">RSS</a></li><li><a href="/press.html">Press kit</a></li><li><a href="/play.html">Play</a></li></ul>
+        <ul><li><a href="/#game">The game</a></li><li><a href="/board.html">The board</a></li><li><a href="/gallery.html">Gallery</a></li><li><a href="/media.html">Media</a></li><li><a href="/news.html">News</a> · <a href="/news/feed.xml">RSS</a></li><li><a href="/press.html">Press kit</a></li><li><a href="/play.html">Play</a></li><li><a href="/privacy.html">Privacy</a></li></ul>
       </div>
       <div>
         <h2>Follow</h2>
@@ -247,6 +249,26 @@ document.querySelector('.nw-filter').addEventListener('click', (e) => {{
     return posts
 
 
+def privacy_page():
+    meta, text = re.match(r'---\n(.*?)\n---\n(.*)', (ROOT / 'pages' / 'privacy.md').read_text(encoding='utf-8'), re.S).groups()
+    assert '[Sang' not in text, 'privacy.md still has open questions'
+    d = datetime.date.fromisoformat(re.search(r'updated: (\S+)', meta).group(1))
+    text = markdown(text).replace(EMAIL, f'<a href="mailto:{EMAIL}">{EMAIL}</a>')
+    return f'''<article class="nw-post">
+  <header class="nw-head">
+    <img class="bg" src="/img/shots/memo-archive.jpg" alt="">
+    <div class="wrap">
+      <h1>Privacy</h1>
+      <p class="nw-memo">Last updated <time datetime="{d}">{nice_date(d)}</time></p>
+    </div>
+  </header>
+  <div class="wrap"><div class="nw-sheet">
+{text}
+  </div></div>
+</article>
+'''
+
+
 def build():
     drafts = '--drafts' in sys.argv
     out = ROOT / 'public'
@@ -260,11 +282,11 @@ def build():
     posts = build_news(out, drafts)
     for name, (title, desc, og, key) in PAGES.items():
         if name == 'news': continue
-        body = (ROOT / 'pages' / f'{name}.html').read_text(encoding='utf-8')
+        body = privacy_page() if name == 'privacy' else (ROOT / 'pages' / f'{name}.html').read_text(encoding='utf-8')
         html = head(name, title.replace('&', '&amp;'), desc.replace('&', '&amp;'), og) + header(key) + body + footer()
         (out / f'{name}.html').write_text(html, encoding='utf-8')
         print('built', name)
-    urls = ['/', '/board', '/gallery', '/media', '/news', '/press', '/play', '/demo/'] + [f"/news/{p['slug']}" for p in posts if not p['draft']]
+    urls = ['/', '/board', '/gallery', '/media', '/news', '/press', '/play', '/demo/', '/privacy'] + [f"/news/{p['slug']}" for p in posts if not p['draft']]
     (out / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}{u}</loc></url>\n' for u in urls) + '</urlset>\n', encoding='utf-8')
 
 
