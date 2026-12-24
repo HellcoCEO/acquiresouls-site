@@ -11,7 +11,7 @@
 //   GET  /auth/link?link=<sha256 of the game's secret>   the page the game opens (web and Windows): shows the game's code, then goes to Steam
 //   POST /auth/claim {secret}         -> {token}, or 202 {wait} until that sign-in is done. The game asks every few seconds.
 //   POST /auth/steam {ticket}         -> {token}   Windows: a ticket from GetAuthTicketForWebApi("acquiresouls")
-//   POST /auth/test {name}            -> {token}   only while TEST_LOGIN = "1" (never on the live server); with {link} it stands in for Steam on the page above
+//   POST /auth/test {name}            -> {token}   only while TEST_LOGIN is set ("1" locally, the sha256 of a one-time {key} for a short test of the live server); with {link} it stands in for Steam on the page above
 //   POST /auth/logout
 // Signed in (Authorization: Bearer <token>):
 //   GET /me, DELETE /me (deletes the player and everything filed), POST /profile {company, logo, manager}
@@ -278,7 +278,8 @@ export async function handle(req, env, base) {
       return send({ token: await newSession(env, await steamPlayer(env, id)) });
     }
     if (is('POST', '/auth/test')) {
-      if (env.TEST_LOGIN !== '1') no('Test sign-in is closed.', 403);
+      // '1' for a local server only; on the live one, the sha256 of a one-time key that the caller must send.
+      if (env.TEST_LOGIN !== '1' && !(LINK.test(env.TEST_LOGIN || '') && await sha(String(body.key || '')) === env.TEST_LOGIN)) no('Test sign-in is closed.', 403);
       const name = String(body.name || '').replace(/[^\w .-]/g, '').slice(0, 32);
       if (!name) no('A name, please.');
       if (LINK.test(body.link || '')) { await finishLink(env, body.link, 'test:' + name.toLowerCase()); return send({ ok: true }); }
