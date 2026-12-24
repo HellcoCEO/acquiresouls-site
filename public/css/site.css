@@ -351,3 +351,11 @@ dialog.lightbox button { background: none; border: 1px solid var(--brass); color
 .wk-top .n { font: 800 34px/1 var(--stencil); color: var(--ox); flex: 0 0 26px; } .wk-top .bd-co { flex: 1; } .wk-top .s { font-variant-numeric: tabular-nums; font-size: 20px; }
 #wk-board h4 { font: 700 26px/1.1 var(--stencil); margin: 22px 0 8px; color: var(--text); }
 @media (max-width: 860px) { .wk .split { grid-template-columns: 1fr; } }
+
+/* the sign-in pages of the challenge server (/api/auth/...) */
+.si { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: linear-gradient(180deg, var(--wood) 0%, var(--ink) 100%); }
+.si-card { background: var(--paper); color: var(--text); max-width: 560px; padding: clamp(24px, 5vw, 44px); border-top: 8px solid var(--ox); box-shadow: 0 16px 36px rgba(0,0,0,.5); }
+.si-card h1 { font-size: clamp(38px, 7vw, 56px); color: var(--ox); margin-bottom: 16px; }
+.si-slip { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font: 15px/1.4 var(--mono); border-bottom: 1px solid #cdbb98; padding-bottom: 10px; }
+.si-code { font: 800 56px/1 var(--mono); letter-spacing: .14em; color: var(--text); margin: 0 0 16px; }
+.si-fine { font-size: 16px; color: #6b5443; margin: 20px 0 0; }

@@ -9898,8 +9898,8 @@
       "badge": "EARLY DEMO",
       "releaseNote": "This is an early demo: orientation and your first fiscal year. Numbers will change. Use Send feedback (here or in the menu) whenever something feels wrong, confusing or fun: it takes a screenshot and sends your note straight to the team. Your career is saved in this browser on this computer (the Windows version keeps its own)."
     },
-    "challengeApi": "",
-    "boardUrl": "",
+    "challengeApi": "https://acquiresouls.com/api",
+    "boardUrl": "https://acquiresouls.com/board",
     "challengeNote": "0.100: challengeApi = the challenge server (server/README.md), empty = offline boards on this computer; boardUrl = the full board on acquiresouls.com (hidden while empty)."
   },
   "achievements": {

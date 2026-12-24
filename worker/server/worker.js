@@ -8,10 +8,10 @@
 //   GET  /board/<mode>/<period>       -> {challenge, rows, me, total}   ?limit=1..100 (10), ?svg=1 adds each logo as SVG
 //   GET  /archive/<mode>              -> {rows, more}   closed periods, newest first; ?before=<opens>, ?limit=1..50 (20), ?svg=1
 // Signing in (only while CHALLENGES_OPEN = "1"):
-//   GET  /auth/steam/login?return=<page>&state=<random>   web: goes to Steam and comes back to <page>#steam=<code>&state=<state>
-//   POST /auth/claim {code, state}    -> {token}
+//   GET  /auth/link?link=<sha256 of the game's secret>   the page the game opens (web and Windows): shows the game's code, then goes to Steam
+//   POST /auth/claim {secret}         -> {token}, or 202 {wait} until that sign-in is done. The game asks every few seconds.
 //   POST /auth/steam {ticket}         -> {token}   Windows: a ticket from GetAuthTicketForWebApi("acquiresouls")
-//   POST /auth/test {name}            -> {token}   only while TEST_LOGIN = "1" (never on the live server)
+//   POST /auth/test {name}            -> {token}   only while TEST_LOGIN = "1" (never on the live server); with {link} it stands in for Steam on the page above
 //   POST /auth/logout
 // Signed in (Authorization: Bearer <token>):
 //   GET /me, DELETE /me (deletes the player and everything filed), POST /profile {company, logo, manager}
@@ -38,7 +38,8 @@ const SCHEMA = [
   // id: 'steam:<keyed hash of the Steam id>'. The Steam id itself is never stored.
   "CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, company TEXT NOT NULL DEFAULT '', logo TEXT, manager TEXT NOT NULL DEFAULT '', banned INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)",
   'CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, player TEXT NOT NULL, expires INTEGER NOT NULL)',
-  'CREATE TABLE IF NOT EXISTS codes (code TEXT PRIMARY KEY, player TEXT NOT NULL, state TEXT NOT NULL, expires INTEGER NOT NULL)',
+  // Finished sign-ins waiting for their game: link = the sha256 of a secret only that game knows.
+  'CREATE TABLE IF NOT EXISTS links (link TEXT PRIMARY KEY, player TEXT NOT NULL, expires INTEGER NOT NULL)',
   // Each period as it was played: its seed, its brief (kept, so a later version cannot change it) and, once closed, its result.
   'CREATE TABLE IF NOT EXISTS periods (mode TEXT NOT NULL, period TEXT NOT NULL, opens INTEGER NOT NULL, closes INTEGER NOT NULL, seed INTEGER NOT NULL, brief TEXT NOT NULL, result TEXT, PRIMARY KEY (mode, period))',
   'CREATE INDEX IF NOT EXISTS periods_time ON periods (mode, opens)',
@@ -60,11 +61,16 @@ async function hmac(key, s) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(s)));
 }
-const origins = (env) => String(env.ALLOWED_ORIGIN || 'https://acquiresouls.com').split(',').map((s) => s.trim());
+// Any page may ask: nothing here rides on cookies, only on the token the game sends.
 function json(env, req, body, status = 200, cache = 'no-store') {
-  const o = req.headers.get('Origin'), ok = origins(env);
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': cache, Vary: 'Origin, Authorization', 'X-Content-Type-Options': 'nosniff',
-    'Access-Control-Allow-Origin': o && ok.includes(o) ? o : ok[0], 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS' } });
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': cache, Vary: 'Authorization', 'X-Content-Type-Options': 'nosniff',
+    'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Max-Age': '86400' } });
+}
+// The sign-in pages, in the website's own look. `inner` is ours: nothing from the request goes in unchecked.
+function page(title, inner, status = 200) {
+  return new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${title} — Souls &amp; Acquisitions</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/site.css"></head>
+<body class="si"><main class="si-card"><p class="si-slip"><span>Hell Co. · Board of Review</span><span>Form 5-S</span></p><h1>${title}</h1>${inner}</main></body></html>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" } });
 }
 const num = (v, max) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : 0; };
 const int = (v, lo, hi, d) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
@@ -180,35 +186,42 @@ async function steamTicket(env, ticket) {
   return p && p.result === 'OK' && /^\d{17}$/.test(p.steamid || '') ? p.steamid : null;
 }
 
-// Web: "Sign in through Steam" (OpenID 2.0). It needs no Steam app and no key.
-function returnPage(env, s) {
-  try { const u = new URL(s); if (origins(env).includes(u.origin)) { u.hash = ''; return u; } } catch (e) { /* not a page of ours */ }
-  throw new Refuse(400, 'Unknown return page.');
+// Web and Windows: "Sign in through Steam" (OpenID 2.0). It needs no Steam app and no key.
+// The game makes a secret and opens /auth/link with its hash. The page shows the start of that hash, which the game shows too, so nobody
+// signs in for a game that is not theirs. After Steam, the hash is stored with the player, and the game trades its secret for a token.
+const LINK = /^[0-9a-f]{64}$/;
+const linkOf = (url) => { const l = url.searchParams.get('link') || ''; if (!LINK.test(l)) throw new Refuse(400, 'Unknown sign-in.'); return l; };
+const again = '<p>Go back to the game and press <b>Sign in with Steam</b> again.</p>';
+function linkPage(url, base) {
+  const l = url.searchParams.get('link') || '';
+  if (!LINK.test(l)) return page('This link is incomplete', again, 400);
+  return page('Sign in to the Board', `<p>Your game shows this code:</p><p class="si-code">${l.slice(0, 6).toUpperCase()}</p><p>If it shows a different one, or you did not start this from the game, close this page.</p>
+<p><a class="btn red" href="${new URL(base).pathname}/auth/steam/login?link=${l}">Continue to Steam</a></p>
+<p class="si-fine">You sign in on Steam’s own page; we never see your password. We keep a scrambled form of your Steam ID, your company and manager names, and your results. Everyone can see the names and the results.</p>`);
 }
-function steamLogin(env, url, base) {
-  const back = returnPage(env, url.searchParams.get('return')), state = url.searchParams.get('state') || '';
-  if (!/^[\w-]{16,80}$/.test(state)) throw new Refuse(400, 'No state.');
-  const cb = new URL(base + '/auth/steam/callback'); cb.searchParams.set('return', back.href); cb.searchParams.set('state', state);
+const callback = (base, link) => { const u = new URL(base + '/auth/steam/callback'); u.searchParams.set('link', link); return u.href; };
+function steamLogin(url, base) {
   const to = new URL(STEAM_OPENID);
-  Object.entries({ 'openid.ns': 'http://specs.openid.net/auth/2.0', 'openid.mode': 'checkid_setup', 'openid.return_to': cb.href, 'openid.realm': url.origin,
+  Object.entries({ 'openid.ns': 'http://specs.openid.net/auth/2.0', 'openid.mode': 'checkid_setup', 'openid.return_to': callback(base, linkOf(url)), 'openid.realm': url.origin,
     'openid.identity': 'http://specs.openid.net/auth/2.0/identifier_select', 'openid.claimed_id': 'http://specs.openid.net/auth/2.0/identifier_select' }).forEach(([k, v]) => to.searchParams.set(k, v));
   return Response.redirect(to.href, 302);
 }
+const finishLink = (env, link, player) => env.DB.prepare('INSERT OR REPLACE INTO links (link, player, expires) VALUES (?, ?, ?)').bind(link, player, Date.now() + 600000).run();
 async function steamCallback(env, url, base) {
-  const back = returnPage(env, url.searchParams.get('return')), state = url.searchParams.get('state') || '', q = (k) => url.searchParams.get('openid.' + k) || '';
-  const go = (h) => new Response(null, { status: 302, headers: { Location: back.href + '#' + h, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
-  if (q('mode') !== 'id_res') return go('steam=cancelled');
-  const cb = new URL(base + '/auth/steam/callback'); cb.searchParams.set('return', back.href); cb.searchParams.set('state', state);
+  const link = linkOf(url), q = (k) => url.searchParams.get('openid.' + k) || '';
+  if (q('mode') !== 'id_res') return page('Sign-in cancelled', '<p>Nothing was filed.</p>' + again);
   const id = /^https:\/\/steamcommunity\.com\/openid\/id\/(\d{17})$/.exec(q('claimed_id')), signed = q('signed').split(',');
   // The answer must be Steam's, for this sign-in and signed over everything we read; then Steam itself confirms it (once).
-  const mine = q('op_endpoint') === STEAM_OPENID && q('return_to') === cb.href && q('identity') === q('claimed_id') && ['op_endpoint', 'claimed_id', 'identity', 'return_to', 'response_nonce'].every((k) => signed.includes(k));
-  if (!id || !mine) return go('steam=failed');
-  const form = new URLSearchParams(); url.searchParams.forEach((v, k) => { if (k.startsWith('openid.')) form.set(k, v); }); form.set('openid.mode', 'check_authentication');
-  const r = await fetch(STEAM_OPENID, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() });
-  if (!r.ok || !/^is_valid:true$/m.test(await r.text())) return go('steam=failed');
-  const code = token();
-  await env.DB.prepare('INSERT INTO codes (code, player, state, expires) VALUES (?, ?, ?, ?)').bind(await sha(code), await steamPlayer(env, id[1]), state, Date.now() + 120000).run();
-  return go(`steam=${code}&state=${state}`);
+  const mine = q('op_endpoint') === STEAM_OPENID && q('return_to') === callback(base, link) && q('identity') === q('claimed_id') && ['op_endpoint', 'claimed_id', 'identity', 'return_to', 'response_nonce'].every((k) => signed.includes(k));
+  if (id && mine) {
+    const form = new URLSearchParams(); url.searchParams.forEach((v, k) => { if (k.startsWith('openid.')) form.set(k, v); }); form.set('openid.mode', 'check_authentication');
+    const r = await fetch(STEAM_OPENID, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() });
+    if (r.ok && /^is_valid:true$/m.test(await r.text())) {
+      await finishLink(env, link, await steamPlayer(env, id[1]));
+      return page('You are on file', '<p>Go back to the game. It will notice in a few seconds.</p><p class="si-fine">You can close this page.</p>');
+    }
+  }
+  return page('Steam did not confirm that', again, 401);
 }
 
 // ---------- requests ----------
@@ -223,7 +236,12 @@ export async function handle(req, env, base) {
 
     if (is('GET', '/challenges')) {
       const out = {};
-      for (const m of ['project', 'audit', 'skirmish']) out[m] = (await current(env, m, now)).brief;
+      for (const m of ['project', 'audit', 'skirmish']) {
+        // game: the brief as the game itself builds it, for its rules memo. The seeds stay here until an attempt starts.
+        const p = await current(env, m, now), { seed, rules, ...game } = CH.brief(DATA, m, p.seed);
+        if (rules) game.rules = rules.map(({ id, name, text }) => ({ id, name, text }));
+        out[m] = { ...p.brief, game };
+      }
       return send({ open: OPEN(env) && !!env.DB, now, challenges: out }, 200, 'public, max-age=60');
     }
     if (!env.DB) no('The Board has no filing cabinet yet.', 503);
@@ -240,13 +258,17 @@ export async function handle(req, env, base) {
     const am = /^\/archive\/(skirmish|project|audit)$/.exec(path);
     if (am && req.method === 'GET') return send(await archive(env, am[1], now, int(url.searchParams.get('before'), 0, 9e15, 9e15), int(url.searchParams.get('limit'), 1, 50, 20), svg), 200, 'public, max-age=60');
 
-    if (!OPEN(env)) no('The challenge floors open with the full game.', 503);
-    if (is('GET', '/auth/steam/login')) return steamLogin(env, url, B);
+    if (!OPEN(env)) { if (is('GET', '/auth/link')) return page('Not open yet', '<p>The challenge floors open with the full game.</p>', 503); no('The challenge floors open with the full game.', 503); }
+    if (is('GET', '/auth/link')) return linkPage(url, B);
+    if (is('GET', '/auth/steam/login')) return steamLogin(url, B);
     if (is('GET', '/auth/steam/callback')) return await steamCallback(env, url, B);
     const body = (req.method === 'POST' || req.method === 'PUT') ? (await req.json().catch(() => null)) || {} : {};
     if (is('POST', '/auth/claim')) {
-      const c = await env.DB.prepare('DELETE FROM codes WHERE code = ? RETURNING player, state, expires').bind(await sha(String(body.code || ''))).first();
-      if (!c || c.expires < now || c.state !== String(body.state || '')) no('That sign-in has expired. Try again.', 401);
+      const secret = String(body.secret || '');
+      if (secret.length < 32) no('Unknown sign-in.');
+      const c = await env.DB.prepare('DELETE FROM links WHERE link = ? RETURNING player, expires').bind(await sha(secret)).first();
+      if (!c) return send({ wait: true }, 202);
+      if (c.expires < now) no('That sign-in has expired. Try again.', 410);
       return send({ token: await newSession(env, c.player) });
     }
     if (is('POST', '/auth/steam')) {
@@ -259,6 +281,7 @@ export async function handle(req, env, base) {
       if (env.TEST_LOGIN !== '1') no('Test sign-in is closed.', 403);
       const name = String(body.name || '').replace(/[^\w .-]/g, '').slice(0, 32);
       if (!name) no('A name, please.');
+      if (LINK.test(body.link || '')) { await finishLink(env, body.link, 'test:' + name.toLowerCase()); return send({ ok: true }); }
       return send({ token: await newSession(env, 'test:' + name.toLowerCase()) });
     }
 
@@ -271,7 +294,7 @@ export async function handle(req, env, base) {
     if (is('GET', '/me')) return send({ company: me.company, manager: me.manager, logo: me.logo ? JSON.parse(me.logo) : null });
     if (is('DELETE', '/me')) {
       await env.DB.prepare('UPDATE periods SET result = NULL WHERE EXISTS (SELECT 1 FROM attempts a WHERE a.player = ? AND a.mode = periods.mode AND a.period = periods.period)').bind(me.id).run();
-      for (const t of ['attempts', 'saves', 'sessions', 'codes']) await env.DB.prepare(`DELETE FROM ${t} WHERE player = ?`).bind(me.id).run();
+      for (const t of ['attempts', 'saves', 'sessions', 'links']) await env.DB.prepare(`DELETE FROM ${t} WHERE player = ?`).bind(me.id).run();
       await env.DB.prepare('DELETE FROM players WHERE id = ?').bind(me.id).run();
       return send({ ok: true });
     }
@@ -338,7 +361,7 @@ export async function nightly(env, now = Date.now()) {
   if (!env.DB) return;
   for (const m of MODES) await current(env, m, now);
   await env.DB.prepare('DELETE FROM sessions WHERE expires < ?').bind(now).run();
-  await env.DB.prepare('DELETE FROM codes WHERE expires < ?').bind(now).run();
+  await env.DB.prepare('DELETE FROM links WHERE expires < ?').bind(now).run();
   await env.DB.prepare('DELETE FROM saves WHERE updated < ?').bind(now - 90 * DAY).run();
 }
 

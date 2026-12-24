@@ -15,7 +15,6 @@
   "triggers": { "crons": ["1 0 * * *"] },   // 00:01 UTC: open the new day's and week's challenges
   "vars": {
     "CHALLENGES_OPEN": "",        // "1" opens sign-in, attempts and the boards (with the full game, after the privacy page is up)
-    "STEAM_APP_ID": "",           // set when Steamworks approves the app; its key is the secret STEAM_WEB_API_KEY
-    "ALLOWED_ORIGIN": "https://acquiresouls.com,https://www.acquiresouls.com"
+    "STEAM_APP_ID": ""            // set when Steamworks approves the app; its key is the secret STEAM_WEB_API_KEY
   }
 }
